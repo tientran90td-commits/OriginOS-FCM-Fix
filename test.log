@@ -1,0 +1,246 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.3.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core:compileKotlin UP-TO-DATE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :app:compileDebugAidl FROM-CACHE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonFcmProtection.kt:487:81 Unnecessary safe call on a non-null receiver of type 'HeartbeatDurableConsent'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonFcmProtection.kt:491:82 Unnecessary safe call on a non-null receiver of type 'HeartbeatDurableConsent'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonFcmProtection.kt:524:39 Unnecessary safe call on a non-null receiver of type 'DaemonHeartbeatHandoffProof'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonPointerAttestation.kt:9:44 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonProtectionHost.kt:594:66 Unnecessary safe call on a non-null receiver of type 'DaemonProtectionHost.Runtime'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:61:33 Condition is always 'true'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:63:74 Unnecessary safe call on a non-null receiver of type 'ProtectionAuthoritySnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:72:31 Unnecessary safe call on a non-null receiver of type 'DaemonAppStatus'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:129:75 Unnecessary safe call on a non-null receiver of type 'HeartbeatSnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:219:22 Condition is always 'true'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:227:92 Unnecessary safe call on a non-null receiver of type 'HeartbeatSnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:244:13 Condition is always 'true'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/daemon/DaemonUiProjection.kt:246:61 Unnecessary safe call on a non-null receiver of type 'DaemonAppStatus'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/fcmrecovery/FcmRecoveryRuntime.kt:187:16 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/gmsheartbeat/GmsAutoHeartbeatController.kt:144:22 Unnecessary safe call on a non-null receiver of type 'HeartbeatSnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/gmsheartbeat/GmsAutoHeartbeatController.kt:678:24 Unnecessary safe call on a non-null receiver of type 'HeartbeatSnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/gmsheartbeat/GmsAutoHeartbeatController.kt:700:39 Unnecessary safe call on a non-null receiver of type 'HeartbeatSnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/gmsheartbeat/GmsAutoHeartbeatStore.kt:257:126 Unnecessary safe call on a non-null receiver of type 'HeartbeatSnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/privileged/StoppedTargetObservation.kt:178:90 Unnecessary safe call on a non-null receiver of type 'StoppedPackageFields'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/privileged/StoppedTargetObservation.kt:179:89 Unnecessary safe call on a non-null receiver of type 'StoppedPackageFields'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/privileged/StoppedTargetObservation.kt:182:73 Unnecessary safe call on a non-null receiver of type 'StoppedPackageFields'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/main/java/io/github/originosfcmguardian/privileged/StoppedTargetObservation.kt:183:71 Unnecessary safe call on a non-null receiver of type 'StoppedPackageFields'.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:processDebugJavaRes
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/BoundedAutomaticTargetReadTest.kt:210:101 Expression is unused.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/MasterProtectionRuntimeStateTest.kt:62:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/ProtectionLifecycleDiagnosticsWorkerTest.kt:23:145 This class is not recommended for use in Kotlin. Use 'kotlin.Function0' instead.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/RecipientProtectionPlanTest.kt:155:86 No cast needed.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/RecipientProtectionPlanTest.kt:156:84 No cast needed.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/StartupEligibilityTest.kt:133:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ProtectionAuthoritySnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/StartupEligibilityTest.kt:134:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ProtectionAuthoritySnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autoprotection/StartupEligibilityTest.kt:149:55 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ProtectionAuthoritySnapshot'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autostart/TargetSigningContinuityTest.kt:33:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<String>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/autostart/TargetSigningContinuityTest.kt:34:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<String>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/daemon/DaemonReadScalingBenchmarkTest.kt:97:47 'val id: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/daemon/ReadRepresentationDifferentialTest.kt:57:123 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/daemon/ReadRepresentationDifferentialTest.kt:304:47 'val id: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/diagnostics/DiagnosticExportRedactionTest.kt:30:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<DiagnosticTarget>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/diagnostics/DiagnosticExportRedactionTest.kt:30:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<DiagnosticTarget>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/diagnostics/DiagnosticExportRedactionTest.kt:35:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<DiagnosticTarget>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/diagnostics/DiagnosticExportRedactionTest.kt:36:79 Unnecessary non-null assertion (!!) on a non-null receiver of type 'DiagnosticRecoveryRecord'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/diagnostics/DiagnosticExportRedactionTest.kt:59:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<DiagnosticTarget>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/fcmrecovery/FcmRecoveryConfigurationLoadTest.kt:36:44 Java type mismatch: inferred type is 'Any?', but 'Any' was expected.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/privileged/ShizukuSafetyTest.kt:214:14 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'ProtectionDomain?'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/privileged/ShizukuSafetyTest.kt:219:40 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:444:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TargetSigningEvidence'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:445:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TargetSigningEvidence'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:445:90 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TargetSigningEvidence'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:446:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TargetSigningEvidence'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:446:90 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TargetSigningEvidence'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:446:106 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<String>'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecipientStoppedRecoveryTest.kt:447:51 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TargetSigningEvidence'.
+w: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/src/test/java/io/github/originosfcmguardian/recovery/RecoveryCallbackTest.kt:25:21 Expression is unused.
+
+> Task :app:compileDebugUnitTestJavaWithJavac
+> Task :app:processDebugUnitTestJavaRes
+
+> Task :app:testDebugUnitTest
+
+MarkdownDiagnosticReportTest > emptyLoadingCorruptPartialAndUnavailableSourcesRemainDistinct FAILED
+    java.lang.AssertionError at MarkdownDiagnosticReportTest.kt:69
+
+MarkdownDiagnosticReportTest > everyTargetIsIncludedWithoutSilentTruncation FAILED
+    java.lang.AssertionError at MarkdownDiagnosticReportTest.kt:89
+
+MarkdownDiagnosticReportTest > typedRecoveryOutcomesUnknownsAndPendingRecordNullsArePreserved FAILED
+    java.lang.AssertionError at MarkdownDiagnosticReportTest.kt:214
+
+FcmProtectionHostReadinessTest > missingPrerequisiteIsRetryableNotStorageCorruption FAILED
+    java.lang.AssertionError at FcmProtectionHostReadinessTest.kt:58
+
+GmsAutoHeartbeatControllerTest > freshGmsUnknownPreservesBoundedPolicyReasonWithoutIdentityOrPreferenceWrite FAILED
+    org.junit.ComparisonFailure at GmsAutoHeartbeatControllerTest.kt:139
+
+RecoveryCountsTest > newReceiptsAfterClockRollbackRemainAvailableWhenTheirDayWasPruned FAILED
+    java.lang.AssertionError at RecoveryCountsTest.kt:239
+
+RecoveryCountsTest > timezoneBoundaryFallbackNeverDoubleCountsAndDoesNotReplaceStoredZone FAILED
+    java.lang.AssertionError at RecoveryCountsTest.kt:166
+
+RecoveryCountsTest > backwardClockExcludesFutureAggregateAndRetainsTruncationCoverage FAILED
+    java.lang.AssertionError at RecoveryCountsTest.kt:178
+
+RecoveryCountsTest > futureAndBackwardsClockNeverInflateCurrentCountsAndPersistCaveat FAILED
+    java.lang.AssertionError at RecoveryCountsTest.kt:101
+
+StoppedRecoveryTransactionTest > verifiedReadbackClassifiesFlagNotDelivery FAILED
+    java.lang.AssertionError at StoppedRecoveryTransactionTest.kt:122
+
+AppRecheckPresentationTest > changedIdentityOverridesEvenAnApparentlyClearFlag FAILED
+    org.junit.ComparisonFailure at AppRecheckPresentationTest.kt:48
+
+AppRecheckPresentationTest > readFailuresOfferRetryWithoutClaimingHealthyOrContinuingBusy FAILED
+    java.lang.AssertionError at AppRecheckPresentationTest.kt:20
+
+AutomaticProtectionUptimePresentationTest > hoursDoNotWrapAtMidnight FAILED
+    org.junit.ComparisonFailure at AutomaticProtectionUptimePresentationTest.kt:18
+
+AutomaticProtectionUptimePresentationTest > ordinaryRecoveryBusyAndUnchangedSnapshotKeepTheSameOrigin FAILED
+    org.junit.ComparisonFailure at AutomaticProtectionUptimePresentationTest.kt:31
+
+AutomaticProtectionUptimePresentationTest > sameCoreResumesItsClockButNewCoreStartsAgain FAILED
+    org.junit.ComparisonFailure at AutomaticProtectionUptimePresentationTest.kt:38
+
+AutomaticProtectionUptimePresentationTest > displaysOnlyOneCompactLine FAILED
+    org.junit.ComparisonFailure at AutomaticProtectionUptimePresentationTest.kt:13
+
+CompactDiagnosticsPresentationTest > recentActionsAreBoundedFixedCategoriesNotRawSummary FAILED
+    java.lang.AssertionError at CompactDiagnosticsPresentationTest.kt:44
+
+CompactDiagnosticsPresentationTest > unresolvedRecoveryAndStorageRemainIssues FAILED
+    java.lang.AssertionError at CompactDiagnosticsPresentationTest.kt:28
+
+CompactDiagnosticsPresentationTest > incompleteRecentRecoveryDoesNotReferToRemovedHistoryPage FAILED
+    java.lang.AssertionError at CompactDiagnosticsPresentationTest.kt:50
+
+FcmConnectionStatusTest > networkChangesAndUnavailableTrackingNeverReuseAConnectedClock FAILED
+    org.junit.ComparisonFailure at FcmConnectionStatusTest.kt:118
+
+FcmConnectionStatusTest > bothOuterSampleAndServiceSourceMustBeFresh FAILED
+    java.lang.AssertionError at FcmConnectionStatusTest.kt:65
+
+FcmConnectionStatusTest > accessibilityDescribesSampleDurationWithoutClaimingMessageDelivery FAILED
+    org.junit.ComparisonFailure at FcmConnectionStatusTest.kt:135
+
+FcmConnectionStatusTest > disconnectedAndAbsentServiceStayRedDespiteTcpMatches FAILED
+    org.junit.ComparisonFailure at FcmConnectionStatusTest.kt:106
+
+FcmConnectionStatusTest > relativeUpdateUsesElapsedAgeAtEveryUnitBoundary FAILED
+    org.junit.ComparisonFailure at FcmConnectionStatusTest.kt:44
+
+FcmConnectionStatusTest > missingSourceTimeAndPartialSourcesRemainUnknownDespiteTcpMatches FAILED
+    org.junit.ComparisonFailure at FcmConnectionStatusTest.kt:95
+
+FcmConnectionStatusTest > backwardElapsedTimesCannotPresentConnectedEvidence FAILED
+    java.lang.AssertionError at FcmConnectionStatusTest.kt:79
+
+FcmConnectionStatusTest > onlyUpdateAgeTicksWhileReportedDurationRemainsFixed FAILED
+    java.lang.AssertionError at FcmConnectionStatusTest.kt:53
+
+FcmInlineConnectionTest > manualKnownResultWinsOverOlderAndEqualAutomaticSamples FAILED
+    java.lang.AssertionError at FcmInlineConnectionTest.kt:55
+
+FcmInlineConnectionTest > uncompletedManualAttemptAndStaleSamplesNeverShowOlderPositive FAILED
+    java.lang.AssertionError at FcmInlineConnectionTest.kt:130
+
+FcmInlineConnectionTest > newerOuterTimestampCannotHideOlderServiceEvidenceOrViceVersa FAILED
+    java.lang.AssertionError at FcmInlineConnectionTest.kt:105
+
+FcmInlineConnectionTest > selectedSampleDurationStaysFixedWhileItsUpdateAgeAdvances FAILED
+    java.lang.AssertionError at FcmInlineConnectionTest.kt:141
+
+FcmProtectionPresentationTest > Home displays fixed reported duration and relative sample age instead of TCP clues FAILED
+    org.junit.ComparisonFailure at FcmProtectionPresentationTest.kt:47
+
+FcmProtectionPresentationTest > Home never turns socket clues or stale service reports into a connected clock FAILED
+    java.lang.AssertionError at FcmProtectionPresentationTest.kt:57
+
+GmsAutoHeartbeatPresentationTest > legacyConsentScopeDoesNotAdvertiseCrossBootContinuation FAILED
+    java.lang.AssertionError at GmsAutoHeartbeatPresentationTest.kt:12
+
+GmsConnectionPresentationTest > olderV2ConnectedSampleHasUnknownDuration FAILED
+    org.junit.ComparisonFailure at GmsConnectionPresentationTest.kt:91
+
+GmsConnectionPresentationTest > durationNeverResolvesMissingInvalidOrHistoricalServiceEvidence FAILED
+    org.junit.ComparisonFailure at GmsConnectionPresentationTest.kt:95
+
+GmsConnectionPresentationTest > selfReportedStateIsIndependentOfSocketAndExpires FAILED
+    org.junit.ComparisonFailure at GmsConnectionPresentationTest.kt:59
+
+GmsConnectionPresentationTest > reportedDurationFormatsZeroMinuteHourAndMultiDayBoundaries FAILED
+    org.junit.ComparisonFailure at GmsConnectionPresentationTest.kt:76
+
+RecoveryCountsSnapshotTextTest > countsRetainTheCalculationDateAndZoneAcrossMidnight FAILED
+    org.junit.ComparisonFailure at RecoveryCountsSnapshotTextTest.kt:9
+
+1605 tests completed, 39 failed, 2 skipped
+
+> Task :app:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/OriginOS-FCM-Fix/OriginOS-FCM-Fix/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 2m 14s
+32 actionable tasks: 21 executed, 9 from cache, 2 up-to-date
