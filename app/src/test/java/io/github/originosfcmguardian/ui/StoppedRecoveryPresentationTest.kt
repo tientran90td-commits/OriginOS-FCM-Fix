@@ -20,12 +20,12 @@ class StoppedRecoveryPresentationTest {
     @Test fun reconciledObservationDoesNotClaimOriginalOperationSucceededOrFailed() {
         val reconciled = ready.copy(recordIdentity = target.identity, recordStage = StoppedRecoveryStage.RECONCILED,
             receiptOutcome = StoppedRecoveryOutcome.STILL_STOPPED)
-        assertEquals("上次复检：仍受限，恢复结果待确认",
+        assertEquals("Lần kiểm tra trước: vẫn bị hạn chế, kết quả khôi phục chờ xác nhận",
             stoppedRecoveryReceiptPresentation(reconciled, target)?.text)
         val cleared = target.copy(stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.NOT_STOPPED, 20))
         val clearedReconcile = reconciled.copy(receiptOutcome = StoppedRecoveryOutcome.FLAG_CLEARED,
             phase = StoppedRecoveryPhase.SUCCESS)
-        assertEquals("上次复检：允许后台唤醒，恢复结果待确认",
+        assertEquals("Lần kiểm tra trước: được phép chạy nền, kết quả khôi phục chờ xác nhận",
             stoppedRecoveryReceiptPresentation(clearedReconcile, cleared)?.text)
         assertEquals(TargetStatusTone.NEUTRAL, stoppedRecoveryReceiptPresentation(clearedReconcile, cleared)?.tone)
         assertEquals(RecoveryActionPresentation.HIDDEN,
@@ -99,10 +99,10 @@ class StoppedRecoveryPresentationTest {
         val cleared = target.copy(stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.NOT_STOPPED, 20))
         val historical = ready.copy(recordIdentity = target.identity, receiptOutcome = StoppedRecoveryOutcome.FLAG_CLEARED)
         assertEquals(TargetStatusTone.NEUTRAL, stoppedRecoveryReceiptPresentation(historical, cleared)?.tone)
-        assertEquals("上次恢复：已解除限制", stoppedRecoveryReceiptPresentation(historical, cleared)?.text)
+        assertEquals("Lần khôi phục trước: đã gỡ hạn chế", stoppedRecoveryReceiptPresentation(historical, cleared)?.text)
         val replacement = cleared.copy(identity = target.identity.copy(firstInstallTime = 200))
         assertEquals(TargetStatusTone.NEUTRAL, stoppedRecoveryReceiptPresentation(historical, replacement)?.tone)
-        assertEquals("上次恢复：已解除限制", stoppedRecoveryReceiptPresentation(historical, replacement)?.text)
+        assertEquals("Lần khôi phục trước: đã gỡ hạn chế", stoppedRecoveryReceiptPresentation(historical, replacement)?.text)
         val uncertain = historical.copy(phase = StoppedRecoveryPhase.UNCONFIRMED, needsReconcile = true)
         assertEquals(TargetStatusTone.UNCERTAIN, stoppedRecoveryReceiptPresentation(uncertain, cleared)?.tone)
         assertEquals(TargetStatusTone.UNCERTAIN, stoppedRecoveryReceiptPresentation(uncertain, null)?.tone)
@@ -119,7 +119,7 @@ class StoppedRecoveryPresentationTest {
 
     @Test fun wakeStatusDoesNotTurnReplacementOrUnknownGreen() {
         val cleared = target.copy(stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.NOT_STOPPED, 20))
-        assertEquals("允许后台唤醒", targetWakePresentation(cleared).text)
+        assertEquals("Được phép chạy nền", targetWakePresentation(cleared).text)
         assertEquals(TargetStatusTone.SUCCESS, targetWakePresentation(cleared).tone)
         assertEquals(TargetStatusTone.UNCERTAIN, targetWakePresentation(cleared.copy(status = TargetAutostartStatus.IDENTITY_CHANGED)).tone)
         assertEquals(TargetStatusTone.UNCERTAIN,

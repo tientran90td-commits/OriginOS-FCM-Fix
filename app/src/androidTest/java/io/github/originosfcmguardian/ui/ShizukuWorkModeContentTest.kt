@@ -22,14 +22,14 @@ class ShizukuWorkModeContentTest {
         compose.setContent {
             MaterialTheme { Column { ShizukuWorkModeContent(snapshot.value, { actions++ }, {}, {}, {}) } }
         }
-        compose.onNodeWithText("获取 Shizuku").assertExists()
+        compose.onNodeWithText("Tải Shizuku").assertExists()
         compose.runOnIdle {
             assertEquals(0, actions)
             snapshot.value = ShizukuStatusSnapshot(ShizukuStatus.NOT_RUNNING, "fixture")
         }
-        compose.onNodeWithText("打开 Shizuku").assertExists()
+        compose.onNodeWithText("Mở Shizuku").assertExists()
         compose.runOnIdle { snapshot.value = ShizukuStatusSnapshot(ShizukuStatus.PERMISSION_REQUIRED, "请授权 Guardian") }
-        compose.onNodeWithText("Shizuku 授权").performClick()
+        compose.onNodeWithText("Cấp quyền Shizuku").performClick()
         compose.runOnIdle { assertEquals(1, actions) }
         compose.onNodeWithText("配置内置服务").assertDoesNotExist()
         compose.onNodeWithText("开始通知配对").assertDoesNotExist()
@@ -42,19 +42,19 @@ class ShizukuWorkModeContentTest {
         compose.setContent {
             MaterialTheme { Column { ShizukuWorkModeContent(snapshot.value, { actions++ }, {}, { manager++ }, {}) } }
         }
-        compose.onNodeWithText("Shizuku 授权").assertDoesNotExist()
-        compose.onNodeWithText("请在 Shizuku 中允许 Guardian。").assertExists()
-        compose.onNodeWithText("打开 Shizuku").performClick()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Hãy cho phép Guardian trong Shizuku.").assertExists()
+        compose.onNodeWithText("Mở Shizuku").performClick()
         compose.runOnIdle {
             assertEquals(1, actions)
             snapshot.value = ShizukuStatusSnapshot(ShizukuStatus.READY_SHELL, "synthetic shell UID 2000")
         }
-        compose.onNodeWithText("已就绪").assertExists()
-        compose.onNodeWithText("Shizuku 授权").assertDoesNotExist()
+        compose.onNodeWithText("Sẵn sàng").assertExists()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertDoesNotExist()
         compose.onNodeWithText("synthetic shell UID 2000").assertDoesNotExist()
         compose.onNodeWithText("连接详情").assertDoesNotExist()
         compose.onNodeWithText("收起连接详情").assertDoesNotExist()
-        compose.onNodeWithText("打开 Shizuku").performClick()
+        compose.onNodeWithText("Mở Shizuku").performClick()
         compose.runOnIdle { assertEquals(1, manager) }
     }
 
@@ -66,12 +66,12 @@ class ShizukuWorkModeContentTest {
         compose.setContent {
             MaterialTheme { Column { ShizukuWorkModeContent(snapshot.value, { actions++ }, { refreshes++ }, {}, { help++ }) } }
         }
-        compose.onNodeWithText("启动方式不支持").assertExists()
-        compose.onNodeWithText("打开 Shizuku").performClick()
+        compose.onNodeWithText("Kiểu khởi động không được hỗ trợ").assertExists()
+        compose.onNodeWithText("Mở Shizuku").performClick()
         compose.runOnIdle { snapshot.value = ShizukuStatusSnapshot(ShizukuStatus.ERROR, "fixture") }
-        compose.onNodeWithText("状态异常").assertExists()
-        compose.onNodeWithText("刷新状态").performClick()
-        compose.onNodeWithText("无感保活").performClick()
+        compose.onNodeWithText("Trạng thái bất thường").assertExists()
+        compose.onNodeWithText("Làm mới trạng thái").performClick()
+        compose.onNodeWithText("Tự giữ bảo vệ").performClick()
         compose.runOnIdle {
             assertEquals(1, actions)
             assertEquals(1, refreshes)

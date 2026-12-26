@@ -87,14 +87,14 @@ class MasterProtectionRuntimeStateTest {
         assertFalse(failed.enabled)
         assertFalse(failed.savedAuthorization)
         assertTrue(failed.authorizedIdentities.isEmpty())
-        assertTrue(failed.detail.contains("暂不可用"))
+        assertTrue(failed.detail.contains("Tạm thời không đọc được"))
     }
 
     @Test fun `initial unknown read failure stays unknown while successful absence proves empty choices`() {
         val unknown = AutomaticProtectionState(configurationAvailable = false)
         val failed = configuredAutomaticProtectionReadState(unknown, Result.failure(IllegalStateException("unreadable")), "unused")
         assertFalse(failed.configurationAvailable)
-        assertTrue(failed.detail.contains("暂不可用"))
+        assertTrue(failed.detail.contains("Tạm thời không đọc được"))
         val known = configuredAutomaticProtectionState(AutomaticProtectionState(), active, "known")
         val absent = configuredAutomaticProtectionReadState(known, Result.success(null), "OFF")
         assertTrue(absent.configurationAvailable)

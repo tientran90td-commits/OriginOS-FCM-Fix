@@ -47,14 +47,14 @@ class StoppedRecoveryController internal constructor(context: Context, private v
             val read = StoppedObservationCodec.decode(remote.observeTarget(1, TargetSelectionCodec.encode(listOf(identity)), session.callback), 1, identity)
             check(session.active())
             observation = read
-            StoppedRecoveryResult(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "只读检查")
+            StoppedRecoveryResult(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "Chỉ kiểm tra")
         }
         return if (result.outcome == StoppedRecoveryOutcome.NO_WRITE_NEEDED) observation
         else StoppedTargetObservation.Unknown(1, StoppedObservationUnknown.BRIDGE_UNAVAILABLE)
     }
 
     suspend fun recover(identity: SelectedTargetIdentity, confirmed: Boolean): StoppedRecoveryResult = run(identity) { session, remote ->
-        check(confirmed) { "需要本次主动确认及运行时风险告知" }
+        check(confirmed) { "Cần bạn chủ động xác nhận lần này và đọc cảnh báo khi chạy" }
         recoverStopped(identity, session, remote, identity.packageName != "org.telegram.messenger") { known -> journal.prepare(identity, known, confirmed) }
     }
 
@@ -75,17 +75,17 @@ class StoppedRecoveryController internal constructor(context: Context, private v
         targetAware: Boolean,
         prepare: (StoppedTargetObservation.Known) -> StoppedRecoveryRecord): StoppedRecoveryResult {
         val state = journal.load()
-        check(state.latest?.requiresReconcile != true) { "先只读复检上次待确认操作" }
+        check(state.latest?.requiresReconcile != true) { "Hãy kiểm tra lại thao tác đang chờ xác nhận lần trước đã" }
         val nextId = Math.addExact(maxOf(state.claimedHighWater, state.latest?.requestId ?: 0), 1)
         fun observe(id: Long) = StoppedObservationCodec.decode(
             if (targetAware) remote.observeTarget(id, TargetSelectionCodec.encode(listOf(identity)), session.callback)
             else remote.observe(id, session.callback), id, if (targetAware) identity else null)
         val before = observe(nextId)
         check(session.active())
-        val known = before as? StoppedTargetObservation.Known ?: error("新鲜身份、停止状态或能力读取不可用")
-        check(known.identity == identity && known.hasVerifiedPackageUid) { "完整安装身份或 UID 归属证据已变化" }
-        check(!targetAware || known.qualifiedRecipient) { "目标恢复资格未确认" }
-        if (!known.stopped) return StoppedRecoveryResult(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "停止标记已解除，消息接收尚未验证", journal.load().latest)
+        val known = before as? StoppedTargetObservation.Known ?: error("Chưa đọc được nhận dạng, trạng thái dừng hoặc khả năng khôi phục mới nhất")
+        check(known.identity == identity && known.hasVerifiedPackageUid) { "Nhận dạng bản cài hoặc UID của ứng dụng đã thay đổi" }
+        check(!targetAware || known.qualifiedRecipient) { "Chưa xác nhận ứng dụng đủ điều kiện khôi phục" }
+        if (!known.stopped) return StoppedRecoveryResult(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "Đã gỡ trạng thái buộc dừng, chưa kiểm chứng việc nhận tin", journal.load().latest)
         val record = prepare(known)
         session.recordId.set(record.requestId)
         check(session.active())
@@ -108,7 +108,7 @@ class StoppedRecoveryController internal constructor(context: Context, private v
 
     suspend fun reconcile(authorized: (() -> Boolean)? = null): StoppedRecoveryResult =
         run(null, authorized?.let(::AutomaticRecoveryAuthorization)) { session, remote ->
-        val record = journal.load().latest ?: return@run StoppedRecoveryResult(StoppedRecoveryOutcome.BLOCKED, "没有待复检操作")
+        val record = journal.load().latest ?: return@run StoppedRecoveryResult(StoppedRecoveryOutcome.BLOCKED, "Không có thao tác nào cần kiểm tra lại")
         if (!record.requiresReconcile) return@run StoppedRecoveryResult(record.outcome ?: StoppedRecoveryOutcome.BLOCKED, record.detail, record)
         val targetAware = record.consentVersion == 4 || record.identity.packageName != "org.telegram.messenger"
         val observed = StoppedObservationCodec.decode(
@@ -116,16 +116,16 @@ class StoppedRecoveryController internal constructor(context: Context, private v
             else remote.observe(record.requestId, session.callback), record.requestId, if (targetAware) record.identity else null)
         check(session.active())
         if (targetAware && (observed as? StoppedTargetObservation.Unknown)?.reason == StoppedObservationUnknown.EXPECTED_IDENTITY_CHANGED) {
-            val detail = "只读复检发现完整安装身份已变化，旧操作不归属于当前应用"
+            val detail = "Kiểm tra lại thấy nhận dạng bản cài đã thay đổi, thao tác cũ không thuộc ứng dụng hiện tại"
             return@run StoppedRecoveryResult(StoppedRecoveryOutcome.BLOCKED, detail,
                 guardedReconciliationFinish(session::active) {
                     journal.finish(record.requestId, StoppedRecoveryOutcome.BLOCKED, detail, reconciled = true)
                 })
         }
         val known = observed as? StoppedTargetObservation.Known
-            ?: return@run StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "只读复检不可用，未重新执行恢复", record)
+            ?: return@run StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "Chưa kiểm tra lại được, không chạy khôi phục lần nữa", record)
         if (!known.hasVerifiedPackageUid || targetAware && !known.qualifiedRecipient) {
-            return@run StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "只读复检 UID 归属或目标资格不可用，未重新执行恢复", record)
+            return@run StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "Chưa kiểm tra lại được UID hoặc điều kiện của ứng dụng, không chạy khôi phục lần nữa", record)
         }
         val outcome = when {
             known.identity != record.identity -> StoppedRecoveryOutcome.BLOCKED
@@ -133,10 +133,10 @@ class StoppedRecoveryController internal constructor(context: Context, private v
             else -> StoppedRecoveryOutcome.FLAG_CLEARED
         }
         val detail = when (outcome) {
-            StoppedRecoveryOutcome.BLOCKED -> "只读复检发现安装身份变化，旧操作不归属于当前应用"
-            StoppedRecoveryOutcome.STILL_STOPPED -> if (authorized == null) "只读复检：停止标记仍为停止；如需恢复，重新主动确认"
-                else "只读复检：停止标记仍为停止；后续自动恢复仍需新请求及完整检查，之前命令是否生效尚未验证"
-            else -> "只读复检：标准停止标记已解除；消息接收及之前命令是否生效尚未验证"
+            StoppedRecoveryOutcome.BLOCKED -> "Kiểm tra lại thấy nhận dạng bản cài thay đổi, thao tác cũ không thuộc ứng dụng hiện tại"
+            StoppedRecoveryOutcome.STILL_STOPPED -> if (authorized == null) "Kiểm tra lại: ứng dụng vẫn đang bị buộc dừng; muốn khôi phục hãy xác nhận lần nữa"
+                else "Kiểm tra lại: ứng dụng vẫn đang bị buộc dừng; lần tự động khôi phục sau vẫn cần yêu cầu mới và kiểm tra đầy đủ, chưa rõ lệnh trước có tác dụng không"
+            else -> "Kiểm tra lại: đã gỡ trạng thái buộc dừng; chưa kiểm chứng việc nhận tin và lệnh trước có tác dụng không"
         }
         StoppedRecoveryResult(outcome, detail, guardedReconciliationFinish(session::active) {
             journal.finish(record.requestId, outcome, detail, reconciled = true)
@@ -149,14 +149,14 @@ class StoppedRecoveryController internal constructor(context: Context, private v
     private suspend fun run(identity: SelectedTargetIdentity?, authorization: AutomaticRecoveryAuthorization? = null,
         action: (Session, IStoppedRecovery) -> StoppedRecoveryResult): StoppedRecoveryResult {
         if (migrationClosed || !AutomaticProtectionRuntime.localExecutionAllowed(app)) return StoppedRecoveryResult(
-            StoppedRecoveryOutcome.BLOCKED, "保护执行权已迁移，旧恢复入口已关闭")
+            StoppedRecoveryOutcome.BLOCKED, "Phần thực hiện bảo vệ đã được chuyển, lối khôi phục cũ đã đóng")
         val callerJob = currentCoroutineContext().job
         currentCoroutineContext().ensureActive()
         val epoch = cancellationEpoch.get()
         return singleFlight.withAdmission(closed::get,
-            { fallback("恢复操作不可用或正在进行") }) operation@{
+            { fallback("Không khôi phục được hoặc đang khôi phục") }) operation@{
             val session = try { Session(identity, callerJob, epoch, authorization) }
-                catch (_: Throwable) { return@operation fallback("恢复传输不可用，未绑定其他后端") }
+                catch (_: Throwable) { return@operation fallback("Không kết nối được phần khôi phục, chưa dùng phần thay thế nào") }
             current.set(session)
             try {
                 withTimeout(24_000) {
@@ -171,25 +171,25 @@ class StoppedRecoveryController internal constructor(context: Context, private v
                                     check(session.active())
                                     check(validRuntimeFingerprint(android.os.Build.FINGERPRINT))
                                     bindBeforeRecoveryAction(bind = session::bind,
-                                        fallback = { fallback("恢复传输暂不可用，尚未开始恢复操作") }) { remote ->
+                                        fallback = { fallback("Tạm thời không kết nối được phần khôi phục, chưa bắt đầu khôi phục") }) { remote ->
                                         check(remote.serviceUid == 2000)
                                         check(session.active())
                                         action(session, remote)
                                     }
-                                } catch (_: Throwable) { fallback("恢复能力、身份或连接不可用；待确认操作须先只读复检") }
+                                } catch (_: Throwable) { fallback("Khả năng khôi phục, nhận dạng hoặc kết nối chưa sẵn sàng; thao tác chờ xác nhận phải được kiểm tra lại trước") }
                                 if (continuation.isActive) continuation.resume(result)
                                 } finally { settlement.workerEnded(false, null) }
                             }
                         } catch (_: Throwable) {
                             settlement.abandonQueued()
-                            continuation.resume(fallback("上次连接仍未退出，请稍后只读复检"))
+                            continuation.resume(fallback("Kết nối lần trước chưa thoát, hãy kiểm tra lại sau"))
                             return@suspendCancellableCoroutine
                         }
                         continuation.invokeOnCancellation { session.stop(); future.cancel(true); settlement.abandonQueued() }
                     }
                 }
             } catch (_: CancellationException) {
-                fallback("操作已中断；已派发操作可能生效，先只读复检")
+                fallback("Thao tác bị ngắt; lệnh đã gửi có thể vẫn có hiệu lực, hãy kiểm tra lại trước")
             } finally {
                 session.stop(); current.compareAndSet(session, null)
             }
@@ -260,7 +260,7 @@ class StoppedRecoveryController internal constructor(context: Context, private v
 
 /** Revocation after the read must be observed again before committing its conclusion. */
 internal fun <T> guardedReconciliationFinish(active: () -> Boolean, finish: () -> T): T {
-    check(active()) { "只读复检会话已失效，保持待确认记录" }
+    check(active()) { "Phiên kiểm tra lại không còn hiệu lực, vẫn giữ bản ghi chờ xác nhận" }
     return finish()
 }
 

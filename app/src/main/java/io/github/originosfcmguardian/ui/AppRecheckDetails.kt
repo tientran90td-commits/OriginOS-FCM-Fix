@@ -15,15 +15,15 @@ import io.github.originosfcmguardian.autostart.TargetStoppedStatus
 
 /** A read snapshot only; a cleared flag is not confirmation of notification delivery. */
 internal fun appRecheckResult(target: SelectedTargetUiState?, checking: Boolean): TargetStatusPresentation = when {
-    target == null -> TargetStatusPresentation("应用状态不可用", TargetStatusTone.UNCERTAIN)
-    checking -> TargetStatusPresentation("正在复检…", TargetStatusTone.NEUTRAL)
+    target == null -> TargetStatusPresentation("Chưa có trạng thái ứng dụng", TargetStatusTone.UNCERTAIN)
+    checking -> TargetStatusPresentation("Đang kiểm tra…", TargetStatusTone.NEUTRAL)
     target.stoppedSnapshot.status == TargetStoppedStatus.UNKNOWN && target.stoppedSnapshot.readFailure != null ->
         TargetStatusPresentation(when (target.stoppedSnapshot.readFailure) {
-            TargetStoppedReadFailure.TIMED_OUT -> "读取超时，请重试"
-            TargetStoppedReadFailure.BUSY -> "读取繁忙，请稍后重试"
-            else -> "读取失败，请重试"
+            TargetStoppedReadFailure.TIMED_OUT -> "Đọc quá giờ, hãy thử lại"
+            TargetStoppedReadFailure.BUSY -> "Đang bận, hãy thử lại sau"
+            else -> "Đọc lỗi, hãy thử lại"
         }, TargetStatusTone.UNCERTAIN)
-    else -> targetWakePresentation(target).let { it.copy(text = "复检结果：${it.text}") }
+    else -> targetWakePresentation(target).let { it.copy(text = "Kết quả: ${it.text}") }
 }
 
 @Composable
@@ -32,7 +32,7 @@ internal fun AppRecheckDetails(target: SelectedTargetUiState?, checking: Boolean
     val result = appRecheckResult(target, checking)
     Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedButton(onClick = onCheck, enabled = target != null && !checking && !blocked) {
-            Text(if (checking) "复检中…" else "复检")
+            Text(if (checking) "Đang kiểm tra…" else "kiểm tra lại")
         }
         Text(result.text, color = result.tone.color(), style = MaterialTheme.typography.bodySmall)
     }

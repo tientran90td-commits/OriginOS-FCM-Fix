@@ -846,7 +846,7 @@ internal object DaemonAppRuntime {
             coreSessionStartedAtElapsedMillis = null,
             waitingForReconciliation = false,
             revocationSaveFailed = !storedRead.first || (unsaved != null && storedRead.second == null),
-            detail = if (!masterEnabled) "自动保护未开启" else if (stop != null) "等待保护服务" else "保护服务暂不可用",
+            detail = if (!masterEnabled) "Chưa bật tự động bảo vệ" else if (stop != null) "Đang chờ dịch vụ bảo vệ" else "Dịch vụ bảo vệ tạm thời không hoạt động",
         )
         val currentFcm = FcmProtectionRuntime.state.value
         val fcmConfigured = if (fcmOffSaved) false else currentFcm.configured
@@ -856,7 +856,7 @@ internal object DaemonAppRuntime {
             maintenance = if (fcmConfigured) io.github.originosfcmguardian.fcmprotection.FcmMaintenanceState.WAITING_HOST
                 else io.github.originosfcmguardian.fcmprotection.FcmMaintenanceState.OFF,
             recoveryReady = false,
-            detail = if (fcmConfigured) "等待保护服务" else "尚未开启",
+            detail = if (fcmConfigured) "Đang chờ dịch vụ bảo vệ" else "Chưa bật",
         )
         AutomaticProtectionRuntime.publishDaemonState(automatic)
         FcmProtectionRuntime.publishDaemonState(fcm)

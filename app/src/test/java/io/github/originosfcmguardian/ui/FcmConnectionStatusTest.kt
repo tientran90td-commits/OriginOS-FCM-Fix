@@ -42,7 +42,7 @@ class FcmConnectionStatusTest {
             3_599_999L to "更新于59分钟前", 3_600_000L to "更新于1小时前",
             86_399_999L to "更新于23小时前", 86_400_000L to "更新于1天前",
         ).forEach { (age, expected) -> assertEquals(expected, fcmRelativeUpdate(1_000, 1_000 + age)) }
-        assertEquals("更新时间未知", fcmRelativeUpdate(1_000, 999))
+        assertEquals("Chưa rõ thời điểm cập nhật", fcmRelativeUpdate(1_000, 999))
     }
 
     @Test fun onlyUpdateAgeTicksWhileReportedDurationRemainsFixed() {
@@ -99,8 +99,8 @@ class FcmConnectionStatusTest {
 
     @Test fun disconnectedAndAbsentServiceStayRedDespiteTcpMatches() {
         listOf(
-            GcmConnectionState.REPORTED_DISCONNECTED to "未连接",
-            GcmConnectionState.SERVICE_ABSENT to "服务未运行",
+            GcmConnectionState.REPORTED_DISCONNECTED to "Chưa kết nối",
+            GcmConnectionState.SERVICE_ABSENT to "Dịch vụ chưa chạy",
         ).forEach { (state, label) ->
             val status = fcmConnectionStatus(sample(source(state)), 1_000)
             assertEquals("🔴 $label · 更新于0秒前", status.text)
@@ -124,8 +124,8 @@ class FcmConnectionStatusTest {
     }
 
     @Test fun missingReadAndFailedReadAreDistinctFromConnectedOrDisconnected() {
-        assertEquals(FcmConnectionStatus("⚪ 尚未读取", "FCM 尚未读取"), fcmConnectionStatus(null, 1_000))
-        assertEquals(FcmConnectionStatus("🟡 无法读取", "FCM 当前状态无法读取"),
+        assertEquals(FcmConnectionStatus("⚪ Chưa đọc", "Chưa đọc FCM"), fcmConnectionStatus(null, 1_000))
+        assertEquals(FcmConnectionStatus("🟡 Không đọc được", "Không đọc được trạng thái FCM hiện tại"),
             fcmConnectionStatus(GmsConnectionObservation.Unknown(1, GmsUnknown.TIMED_OUT), 1_000))
     }
 

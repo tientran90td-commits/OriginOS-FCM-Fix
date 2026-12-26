@@ -21,8 +21,8 @@ internal data class AutomaticRecoveryConsent(
     val version: Int,
 ) {
     fun validate() {
-        require(id.length == 36 && UUID.fromString(id).toString() == id) { "自动恢复同意标识无效" }
+        require(id.length == 36 && UUID.fromString(id).toString() == id) { "Mã đồng ý tự động khôi phục không hợp lệ" }
         // v1 session/saved authority remains historical; v2 explicitly includes restart scope.
-        require(consentedAtMillis > 0 && version in setOf(1, 2, 4)) { "自动恢复同意时间或版本无效" }
+        require(consentedAtMillis > 0 && version in setOf(1, 2, 4)) { "Thời gian hoặc phiên bản đồng ý tự động khôi phục không hợp lệ" }
     }
 }

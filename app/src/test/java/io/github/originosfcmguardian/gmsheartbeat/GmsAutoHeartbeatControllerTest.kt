@@ -118,11 +118,11 @@ class GmsAutoHeartbeatControllerTest {
     @Test fun absentStartupStaysOffButMissingHostConfirmationHasSpecificDiagnosticWithoutPersistence() = runBlocking {
         Fixture().use { f ->
             f.controller.initialize()
-            assertEquals("低频心跳未开启", f.controller.state.value.detail)
+            assertEquals("Chưa bật heartbeat định kỳ", f.controller.state.value.detail)
             assertNull(f.storage.bytes)
             f.controller.endHost("host"); yield()
             assertFalse(f.controller.confirm())
-            assertEquals("目标保护服务会话尚未附接，未取得自动写权", f.controller.state.value.detail)
+            assertEquals("Chưa nối với phiên dịch vụ bảo vệ, chưa có quyền tự động gửi", f.controller.state.value.detail)
             assertFalse(f.controller.state.value.configured); assertFalse(f.controller.state.value.active)
             assertEquals(0, f.storage.writes); assertEquals(0, f.backend.arms)
         }
@@ -131,7 +131,7 @@ class GmsAutoHeartbeatControllerTest {
         Fixture().use { f ->
             f.eligible = false
             assertFalse(f.controller.confirm())
-            assertEquals("目标保护尚未满足运行资格（实际检测或当前应用授权），未取得自动写权", f.controller.state.value.detail)
+            assertEquals("Chưa đủ điều kiện chạy (kiểm tra thực tế hoặc quyền ứng dụng hiện tại), chưa có quyền tự động gửi", f.controller.state.value.detail)
             assertFalse(f.controller.state.value.configured); assertFalse(f.controller.state.value.active)
             assertNull(f.storage.bytes); assertEquals(0, f.storage.writes); assertEquals(0, f.backend.arms)
         }
@@ -150,12 +150,12 @@ class GmsAutoHeartbeatControllerTest {
     @Test fun busyAndAlreadyArmedConfirmationEntriesReportTheirReasons() = runBlocking {
         Fixture().use { f ->
             assertTrue(f.controller.confirm()); assertFalse(f.controller.confirm())
-            assertEquals("低频心跳已在当前保护会话确认", f.controller.state.value.detail)
+            assertEquals("Heartbeat định kỳ đã được xác nhận trong phiên bảo vệ hiện tại", f.controller.state.value.detail)
             assertTrue(f.controller.state.value.active)
             f.backend.requestWait = CompletableDeferred()
             f.due(); assertTrue(f.controller.state.value.busy)
             assertFalse(f.controller.confirm())
-            assertEquals("低频心跳正在处理，当前操作尚未结束", f.controller.state.value.detail)
+            assertEquals("Heartbeat định kỳ đang xử lý, thao tác hiện tại chưa xong", f.controller.state.value.detail)
             assertEquals(1, f.backend.arms)
         }
     }
@@ -270,7 +270,7 @@ class GmsAutoHeartbeatControllerTest {
             assertTrue(f.controller.confirm()); f.controller.disable(); yield()
             assertFalse(f.controller.state.value.configured); assertFalse(f.controller.state.value.active)
             assertTrue(f.controller.state.value.stopPending); assertFalse(f.controller.confirm())
-            assertEquals("停止待确认：旧会话远端撤权尚未确认，未取得新的自动写权", f.controller.state.value.detail)
+            assertEquals("Chờ xác nhận dừng: chưa xác nhận đã thu hồi quyền của phiên cũ, chưa có quyền tự động gửi mới", f.controller.state.value.detail)
             f.due(); assertEquals(0, f.backend.requests); assertEquals(1, f.backend.arms)
             f.backend.revokeConfirmed = true; f.controller.disable(); yield()
             assertFalse(f.controller.state.value.stopPending); assertFalse(f.controller.state.value.configured)
@@ -295,7 +295,7 @@ class GmsAutoHeartbeatControllerTest {
             assertFalse(f.controller.state.value.active); assertTrue(f.controller.state.value.stopPending)
             assertEquals(HeartbeatPause.OFF_PENDING, f.storage.read()!!.pause)
             assertFalse(f.controller.confirm()); assertEquals(1, f.backend.arms)
-            assertEquals("旧自动会话建立结果不明，停止待确认；未取得新的自动写权", f.controller.state.value.detail)
+            assertEquals("Chưa rõ kết quả tạo phiên tự động cũ, chờ xác nhận dừng; chưa có quyền tự động gửi mới", f.controller.state.value.detail)
         }
     }
     @Test fun reconstructedOffPendingWithoutOriginalEndpointStaysBlockedAfterRetry() = runBlocking {
@@ -305,10 +305,10 @@ class GmsAutoHeartbeatControllerTest {
                 lastStatus = GmsHeartbeatStatus.UNKNOWN, lastReason = GmsHeartbeatReason.CANCELLED))
             f.controller.initialize()
             assertTrue(f.controller.state.value.stopPending)
-            assertTrue(f.controller.state.value.detail.contains("旧会话停止无法确认，本版本不自动恢复"))
+            assertTrue(f.controller.state.value.detail.contains("Không xác nhận được phiên cũ đã dừng, phiên bản này không tự khôi phục"))
             f.controller.disable(); yield()
             assertTrue(f.controller.state.value.stopPending)
-            assertTrue(f.controller.state.value.detail.contains("旧会话停止无法确认，本版本不自动恢复"))
+            assertTrue(f.controller.state.value.detail.contains("Không xác nhận được phiên cũ đã dừng, phiên bản này không tự khôi phục"))
             assertFalse(f.controller.confirm()); assertEquals(0, f.backend.arms)
             assertEquals(0, f.backend.revokes); assertEquals(HeartbeatPause.OFF_PENDING, f.storage.read()!!.pause)
         }

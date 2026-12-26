@@ -35,7 +35,7 @@ data class RecoveryCountsUiState(
     val available: Boolean = false,
     val byIdentity: Map<SelectedTargetIdentity, TargetRecoveryCounts> = emptyMap(),
     val sinceMillis: Long? = null,
-    val detail: String = "统计加载中",
+    val detail: String = "Đang tải số liệu",
     val calculatedAtMillis: Long? = null,
     val zoneId: String? = null,
 )
@@ -131,11 +131,11 @@ internal class RecoveryCountsStore(private val storage: RecoveryCountsStorage, p
             RecoveryCountsUiState(true, counts, state.sinceMillis,
                 when {
                     state.clockUncertain || state.days.any { it.lastAtMillis > nowMillis } ->
-                        "时间发生变化；仅显示已保存且不在未来的确认次数，可能少计"
-                    state.countingZoneId != zone.id -> "时区发生变化；跨边界统计仅为已保存确认的下限，可能少计"
+                        "Giờ máy đã thay đổi; chỉ hiện số lần đã lưu và không nằm trong tương lai, có thể đếm thiếu"
+                    state.countingZoneId != zone.id -> "Múi giờ đã thay đổi; số liệu chỉ là mức tối thiểu đã lưu, có thể đếm thiếu"
                     state.historyTruncated || state.migratedFromReceipts ->
-                        "已保存确认的统计下限；旧记录或超出保留窗口的历史可能少计"
-                    else -> "已保存确认的统计下限；日统计独立保存，非通知送达次数"
+                        "Số tối thiểu đã lưu; bản ghi cũ hoặc quá hạn lưu có thể bị đếm thiếu"
+                    else -> "Số tối thiểu đã lưu; số theo ngày được lưu riêng, không phải số thông báo đã về"
                 },
                 calculatedAtMillis = nowMillis, zoneId = zone.id)
         } catch (_: Exception) { fail(); unavailableState() }
@@ -185,7 +185,7 @@ internal class RecoveryCountsStore(private val storage: RecoveryCountsStorage, p
         runCatching { storage.markUnavailable() }
     }
 
-    private fun unavailableState() = RecoveryCountsUiState(detail = "统计记录不可用或不完整；恢复操作不受影响")
+    private fun unavailableState() = RecoveryCountsUiState(detail = "Bản ghi số liệu không có hoặc không đầy đủ; việc khôi phục không bị ảnh hưởng")
 }
 
 private fun epochDay(atMillis: Long, zone: ZoneId): Long = Instant.ofEpochMilli(atMillis).atZone(zone).toLocalDate().toEpochDay()

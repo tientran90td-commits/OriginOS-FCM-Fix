@@ -146,7 +146,7 @@ class GuardianTileService : TileService() {
             icon = Icon.createWithResource(this@GuardianTileService, R.drawable.ic_guardian_tile)
             label = GUARDIAN_TILE_LABEL
             subtitle = presentation.subtitle
-            contentDescription = "$GUARDIAN_TILE_LABEL，${presentation.subtitle}"
+            contentDescription = "$GUARDIAN_TILE_LABEL, ${presentation.subtitle}"
             state = when {
                 !presentation.available -> Tile.STATE_UNAVAILABLE
                 presentation.active -> Tile.STATE_ACTIVE

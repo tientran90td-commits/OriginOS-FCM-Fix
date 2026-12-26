@@ -1,6 +1,6 @@
 package io.github.originosfcmguardian.autoprotection
 
-internal const val GUARDIAN_TILE_LABEL = "推送保护"
+internal const val GUARDIAN_TILE_LABEL = "Bảo vệ thông báo"
 
 /** Process-wide elapsed-time throttle. Rebinding a tile never resets the three-second window. */
 internal class GuardianTileThrottle(private val minimumIntervalMillis: Long = 3_000) {
@@ -67,10 +67,10 @@ internal fun guardianTilePresentation(
 ): GuardianTilePresentation = GuardianTilePresentation(
     active = actuallyProtecting && runtime.enabled && !runtime.waitingForPrivilege && !runtime.waitingForReconciliation && !runtime.revocationSaveFailed,
     subtitle = when {
-        actuallyProtecting && runtime.enabled && !runtime.waitingForPrivilege && !runtime.waitingForReconciliation && !runtime.revocationSaveFailed -> "检测已开启"
-        runtime.waitingForReconciliation -> "等待只读复检，当前未执行保护"
-        runtime.waitingForPrivilege -> "等待连接，当前未执行保护"
-        runtime.busy -> "正在核对，当前未执行保护"
+        actuallyProtecting && runtime.enabled && !runtime.waitingForPrivilege && !runtime.waitingForReconciliation && !runtime.revocationSaveFailed -> "Đã bật kiểm tra"
+        runtime.waitingForReconciliation -> "Chờ kiểm tra lại, hiện chưa bảo vệ"
+        runtime.waitingForPrivilege -> "Chờ kết nối, hiện chưa bảo vệ"
+        runtime.busy -> "Đang kiểm tra, hiện chưa bảo vệ"
         startupStatus != null && !runtime.savedAuthorization -> startupStatus.description()
         else -> runtime.detail
     },

@@ -14,7 +14,7 @@ import org.junit.Test
 class GuardianRemoteTileTest {
     private fun snapshot(ready: Boolean = false, master: Boolean = true) = DaemonUiSnapshot(
         AutomaticProtectionState(enabled = ready, masterEnabled = master, configurationAvailable = true,
-            detail = if (master) "等待保护服务" else "自动保护未开启"),
+            detail = if (master) "Đang chờ dịch vụ bảo vệ" else "Chưa bật tự động bảo vệ"),
         FcmProtectionUiState(), emptyList(), RecoveryCountsUiState(), true, ready)
 
     @Test fun remoteEmissionRendersItsOwnAutomaticStateBeforeTheLocalMirrorIsPublished() {
@@ -23,7 +23,7 @@ class GuardianRemoteTileTest {
         assertFalse(guardianTilePresentation(oldLocalMirror, true).active) // The old mixed-read race.
         assertTrue(guardianRemoteTilePresentation(collected).active)
         assertTrue(guardianRemoteTilePresentation(collected).available)
-        assertEquals("检测已开启", guardianRemoteTilePresentation(collected).subtitle)
+        assertEquals("Đã bật kiểm tra", guardianRemoteTilePresentation(collected).subtitle)
         assertEquals(collected.automatic, snapshot(ready = true).automatic)
     }
 
@@ -40,7 +40,7 @@ class GuardianRemoteTileTest {
         val synchronizing = guardianRemoteTilePresentation(null)
         assertFalse(synchronizing.active)
         assertFalse(synchronizing.available)
-        assertEquals("正在同步保护状态", synchronizing.subtitle)
+        assertEquals("Đang đồng bộ trạng thái bảo vệ", synchronizing.subtitle)
         val live = guardianRemoteTilePresentation(snapshot(ready = true))
         assertTrue(live.available)
         assertTrue(live.active)
@@ -50,23 +50,23 @@ class GuardianRemoteTileTest {
         val off = guardianRemoteTilePresentation(snapshot(master = false))
         assertTrue(off.available)
         assertFalse(off.active)
-        assertEquals("自动保护未开启", off.subtitle)
+        assertEquals("Chưa bật tự động bảo vệ", off.subtitle)
         val waiting = guardianRemoteTilePresentation(snapshot())
         assertFalse(waiting.available)
         assertFalse(waiting.active)
-        assertEquals("等待保护服务", waiting.subtitle)
+        assertEquals("Đang chờ dịch vụ bảo vệ", waiting.subtitle)
         val ready = snapshot(ready = true)
         for (unknown in listOf(ready.copy(configurationAvailable = false),
             ready.copy(automatic = ready.automatic.copy(configurationAvailable = false)))) {
             val presentation = guardianRemoteTilePresentation(unknown)
             assertFalse(presentation.available)
             assertFalse(presentation.active)
-            assertEquals("保护配置暂不可用", presentation.subtitle)
+            assertEquals("Tạm thời không đọc được cấu hình bảo vệ", presentation.subtitle)
         }
         // Master OFF must win even if an inconsistent old ready flag is supplied.
         val inconsistentOff = guardianRemoteTilePresentation(snapshot(ready = true, master = false))
         assertFalse(inconsistentOff.active)
-        assertEquals("自动保护未开启", inconsistentOff.subtitle)
+        assertEquals("Chưa bật tự động bảo vệ", inconsistentOff.subtitle)
     }
 
     @Test fun pendingStopAndReconciliationRemainUnavailableWithTheirActualExplanation() {
@@ -75,12 +75,12 @@ class GuardianRemoteTileTest {
             waitingForReconciliation = true)))
         assertFalse(pending.available)
         assertFalse(pending.active)
-        assertEquals("等待只读复检，当前未执行保护", pending.subtitle)
+        assertEquals("Chờ kiểm tra lại, hiện chưa bảo vệ", pending.subtitle)
         val failedStop = guardianRemoteTilePresentation(ready.copy(automatic = ready.automatic.copy(
             masterEnabled = false, revocationSaveFailed = true)))
         assertFalse(failedStop.available)
         assertFalse(failedStop.active)
-        assertEquals("关闭结果待确认", failedStop.subtitle)
+        assertEquals("Đang chờ xác nhận đã tắt", failedStop.subtitle)
     }
 
     @Test fun coldHostGetsFourReadOnlyOpportunitiesAcrossTheFirstThirtySecondPoll() = runBlocking {

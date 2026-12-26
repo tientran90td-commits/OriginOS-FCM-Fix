@@ -11,8 +11,8 @@ class RecoveryCountsSnapshotTextTest {
     }
 
     @Test fun missingOrInvalidCalculationTimeNeverLooksCurrent() {
-        assertEquals("更新时间未知", recoveryCountsSnapshotText(null, "UTC"))
-        assertEquals("更新时间未知", recoveryCountsSnapshotText(1_000, null))
-        assertEquals("更新时间未知", recoveryCountsSnapshotText(1_000, "invalid-zone"))
+        assertEquals("Chưa rõ thời điểm cập nhật", recoveryCountsSnapshotText(null, "UTC"))
+        assertEquals("Chưa rõ thời điểm cập nhật", recoveryCountsSnapshotText(1_000, null))
+        assertEquals("Chưa rõ thời điểm cập nhật", recoveryCountsSnapshotText(1_000, "invalid-zone"))
     }
 }

@@ -65,7 +65,7 @@ import kotlin.coroutines.coroutineContext
 data class HomeUiState(
     val shizuku: ShizukuStatusSnapshot = ShizukuStatusSnapshot(
         ShizukuStatus.ERROR,
-        "正在读取 Shizuku 状态",
+        "Đang đọc trạng thái Shizuku",
     ),
     val detecting: Boolean = false,
     val autostartSettingsMessage: String? = null,
@@ -224,7 +224,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 // process runtime, so a screen exit cannot abandon the actual activation.
                 val accepted = io.github.originosfcmguardian.pushactivation.PushActivationRuntime.confirmExplicit(getApplication())
                 if (action == pushProtectionAction && !accepted)
-                    _uiState.update { it.copy(pushProtectionMessage = "开启设置未能保存，请稍后重试。") }
+                    _uiState.update { it.copy(pushProtectionMessage = "Chưa lưu được thiết lập bật, hãy thử lại sau.") }
             } finally {
                 if (action == pushProtectionAction) {
                     pushProtectionJob = null
@@ -349,7 +349,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     pushProtectionMessage = it.pushProtectionMessage.takeUnless { snapshot.configured }) }
                 else if (DaemonAppRuntime.state.value == null) _uiState.update { it.copy(fcmProtection = snapshot.copy(
                     maintenance = io.github.originosfcmguardian.fcmprotection.FcmMaintenanceState.WAITING_HOST,
-                    recoveryReady = false, detail = "等待保护服务"),
+                    recoveryReady = false, detail = "Đang chờ dịch vụ bảo vệ"),
                     fcmProtectionConfirmation = it.fcmProtectionConfirmation && !snapshot.configured,
                     pushProtectionMessage = it.pushProtectionMessage.takeUnless { snapshot.configured }) }
             }
@@ -364,7 +364,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 if (!remoteOwned()) _uiState.update { it.copy(gmsAutoHeartbeat = snapshot) }
                 else if (DaemonAppRuntime.state.value == null) _uiState.update { it.copy(gmsAutoHeartbeat = snapshot.copy(
                     active = false, resumeAuthorized = false, manualBlocked = true, waitingForHost = true,
-                    busy = false, detail = "等待保护服务")) }
+                    busy = false, detail = "Đang chờ dịch vụ bảo vệ")) }
             }
         }
         _uiState.update { it.copy(hiddenFromRecents = RecentsVisibility.hidden(application)) }
@@ -376,9 +376,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 if (remoteOwned()) {
                     if (DaemonAppRuntime.state.value == null) _uiState.update { it.copy(automaticProtection = snapshot.copy(
                         enabled = false, coreSessionStartedAtElapsedMillis = null,
-                        detail = if (snapshot.masterEnabled) "等待保护服务" else "自动保护未开启"),
+                        detail = if (snapshot.masterEnabled) "Đang chờ dịch vụ bảo vệ" else "Chưa bật tự động bảo vệ"),
                         gmsAutoHeartbeat = it.gmsAutoHeartbeat.copy(active = false, resumeAuthorized = false,
-                            manualBlocked = true, waitingForHost = true, stopPending = false, busy = false, detail = "等待保护服务")) }
+                            manualBlocked = true, waitingForHost = true, stopPending = false, busy = false, detail = "Đang chờ dịch vụ bảo vệ")) }
                     return@collectLatest
                 }
                 val previous = _uiState.value.automaticProtection
@@ -410,8 +410,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private fun markRemoteLoading() {
         _uiState.update { it.copy(automaticProtectionFromDaemon = true, targetSelectionLoadState = HomeSourceLoadState.FAILED,
             automaticProtection = it.automaticProtection.copy(configurationAvailable = false, enabled = false,
-                coreSessionStartedAtElapsedMillis = null, detail = "正在读取独立保护宿主配置"),
-            recoveryCounts = RecoveryCountsUiState(detail = "等待独立保护宿主统计")) }
+                coreSessionStartedAtElapsedMillis = null, detail = "Đang đọc cấu hình dịch vụ bảo vệ"),
+            recoveryCounts = RecoveryCountsUiState(detail = "Chờ số liệu từ dịch vụ bảo vệ")) }
     }
 
     private suspend fun publishDaemonSnapshot(snapshot: DaemonUiSnapshot) {
@@ -428,7 +428,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 if (identityStatus(stored, installed) == TargetIdentityStatus.MATCH)
                     previous[stored]?.copy(label = label) ?: SelectedTargetUiState(stored, label)
                 else SelectedTargetUiState(stored, label, status = TargetAutostartStatus.IDENTITY_CHANGED,
-                    detail = "应用身份已变化或应用已卸载；请移除后重新选择")
+                    detail = "Nhận dạng ứng dụng đã thay đổi hoặc ứng dụng đã bị gỡ; hãy bỏ rồi chọn lại")
             }?.sortedBy { it.label.lowercase() } ?: current.selectedTargets
             val record = snapshot.stoppedRecord
             val healthy = snapshot.stoppedRecordAvailable
@@ -451,7 +451,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     recordSource = record?.source, recordStage = record?.stage, recordOutcome = record?.outcome,
                     receiptOutcome = record?.outcome.takeIf { healthy && !pending },
                     phase = if (!healthy || pending) StoppedRecoveryPhase.UNCONFIRMED else StoppedRecoveryPhase.IDLE,
-                    message = if (!healthy) "独立宿主恢复记录暂不可确认；不会重复执行。" else record?.detail))
+                    message = if (!healthy) "Tạm thời không xác nhận được bản ghi khôi phục; lệnh sẽ không chạy lặp." else record?.detail))
         }
     }
 
@@ -512,7 +512,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 throw cancelled
             } catch (_: Exception) {
                 _uiState.update {
-                    it.copy(diagnosticReportExportFeedback = "无法生成诊断报告或打开保存位置，请重试")
+                    it.copy(diagnosticReportExportFeedback = "Không tạo được báo cáo hoặc không mở được nơi lưu, hãy thử lại")
                 }
             } finally {
                 if (!pickerOpened) {
@@ -532,7 +532,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         diagnosticReportExportBusy = false,
-                        diagnosticReportExportFeedback = "报告已过期，请重新导出",
+                        diagnosticReportExportFeedback = "Báo cáo đã cũ, hãy xuất lại",
                     )
                 }
             }
@@ -550,9 +550,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         it.copy(
                             diagnosticReportExportBusy = false,
                             diagnosticReportExportFeedback = if (saved) {
-                                "报告已导出"
+                                "Đã xuất báo cáo"
                             } else {
-                                "导出失败，请重试"
+                                "Xuất lỗi, hãy thử lại"
                             },
                         )
                     }
@@ -582,8 +582,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun onAutostartSettingsLaunchResult(result: AutostartSettingsLaunchResult) {
         _uiState.update { it.copy(autostartSettingsMessage = when (result) {
             AutostartSettingsLaunchResult.Launched -> null
-            AutostartSettingsLaunchResult.Unavailable -> "请在系统设置中手动搜索“自启动”。"
-            is AutostartSettingsLaunchResult.Failed -> "无法打开设置，请在系统设置中手动搜索“自启动”。"
+            AutostartSettingsLaunchResult.Unavailable -> "Hãy tự tìm “自启动” (tự khởi động) trong Cài đặt hệ thống."
+            is AutostartSettingsLaunchResult.Failed -> "Không mở được cài đặt, hãy tự tìm “自启动” (tự khởi động) trong Cài đặt hệ thống."
         }) }
     }
 
@@ -664,7 +664,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         targetSelectionStoreCorrupt = true,
                         targetSelection = it.targetSelection.copy(
-                            message = "已保存的应用选择记录损坏；为避免覆盖，需先明确清除记录",
+                            message = "Bản ghi ứng dụng đã chọn bị hỏng; để tránh ghi đè, cần xóa bản ghi trước",
                         ),
                     )
                 }
@@ -674,7 +674,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update {
                     it.copy(
                         targetSelection = it.targetSelection.copy(
-                            message = "无法保存选择；请确认应用身份有效且选择记录可保存",
+                            message = "Không lưu được lựa chọn; hãy chắc chắn ứng dụng hợp lệ và còn lưu được bản ghi",
                         ),
                     )
                 }
@@ -798,17 +798,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         recoverySuccessJob?.cancel()
         _uiState.update { it.copy(stoppedRecovery = it.stoppedRecovery.copy(busy = true, confirmationIdentity = null,
             activeIdentity = identity, phase = StoppedRecoveryPhase.RECOVERING, showSuccessButton = false,
-            message = "正在恢复并核对状态…")) }
+            message = "Đang khôi phục và kiểm tra…")) }
         stoppedRecoveryJob = viewModelScope.launch {
             var result: StoppedRecoveryResult? = null
             var fallback: String? = null
             try {
                 result = withContext(Dispatchers.IO) { operation() }
             } catch (cancelled: CancellationException) {
-                fallback = "操作已中断；已发出的操作不能撤销。请先核对上次结果，勿假定尚未生效。"
+                fallback = "Thao tác bị ngắt; lệnh đã gửi không thể hủy. Hãy xem kết quả lần trước, đừng cho rằng lệnh chưa có tác dụng."
                 throw cancelled
             } catch (_: Exception) {
-                fallback = "操作未能完成；请核对保存的结果，不会自动重复执行。"
+                fallback = "Thao tác chưa hoàn tất; hãy xem kết quả đã lưu, lệnh sẽ không tự chạy lại."
             } finally {
                 withContext(NonCancellable) {
                     loadStoppedRecoveryRecord(result, fallback, finishOperation = true)
@@ -855,7 +855,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val counts = withContext(Dispatchers.IO) {
                 runCatching { AndroidRecoveryCounts.snapshot(getApplication(), identities) }
-                    .getOrElse { RecoveryCountsUiState(detail = "统计记录不可用或不完整；恢复操作不受影响") }
+                    .getOrElse { RecoveryCountsUiState(detail = "Bản ghi số liệu không có hoặc không đầy đủ; việc khôi phục không bị ảnh hưởng") }
             }
             if (generation == recoveryCountsGeneration) _uiState.update { it.copy(recoveryCounts = counts) }
         }
@@ -888,7 +888,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     outcome != null -> StoppedRecoveryPhase.FAILED
                     else -> StoppedRecoveryPhase.IDLE
                 }
-                val detail = if (!healthy) "恢复操作记录不可用；为避免重复执行，已禁止恢复操作。请保留记录排查。"
+                val detail = if (!healthy) "Không đọc được bản ghi khôi phục; để tránh chạy lặp, đã chặn khôi phục. Hãy giữ bản ghi để tìm lỗi."
                     else result?.detail ?: fallback ?: record?.detail
                 current.copy(
                     recoveryFirmwareSupported = validRuntimeFingerprint(Build.FINGERPRINT),
@@ -902,7 +902,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                         phase = phase, activeIdentity = operationIdentity, receiptOutcome = if (healthy && !pending) outcome else null,
                         showSuccessButton = finishOperation && recoveryUiActive && success && matched && fallback == null &&
                             record?.stage != io.github.originosfcmguardian.recovery.StoppedRecoveryStage.RECONCILED && outcome == StoppedRecoveryOutcome.FLAG_CLEARED,
-                        message = if (historical && detail != null) "历史安装操作记录（不归属当前选择）：$detail" else detail,
+                        message = if (historical && detail != null) "Bản ghi thao tác của bản cài cũ (không thuộc lựa chọn hiện tại): $detail" else detail,
                     ),
                     selectedTargets = if (finishOperation && matched) current.selectedTargets.withStoppedSnapshot(
                         operationIdentity, TargetStoppedSnapshot(when {
@@ -983,7 +983,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(automaticPreparationPackage = null) }
             if (identity == null || !appProtectionPrerequisites(_uiState.value, app)) {
                 dismissAutomaticProtection()
-                _uiState.update { it.copy(appsMessage = "应用已变化，请刷新后重试") }
+                _uiState.update { it.copy(appsMessage = "Ứng dụng đã thay đổi, hãy làm mới rồi thử lại") }
                 return@launch
             }
             // No internal selection or authority is written until the user confirms this identity.
@@ -1012,7 +1012,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 val ready = fresh && recoveryUiActive && appProtectionPrerequisites(_uiState.value, app)
                 dismissAutomaticProtection()
                 if (ready) DaemonAppRuntime.enableTarget(getApplication(), identity)
-                else _uiState.update { it.copy(appsMessage = "应用已变化或宿主未就绪，请刷新后重试") }
+                else _uiState.update { it.copy(appsMessage = "Ứng dụng đã thay đổi hoặc dịch vụ bảo vệ chưa sẵn sàng, hãy làm mới rồi thử lại") }
             }
             return
         }
@@ -1039,7 +1039,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             if (ready && recoveryUiActive && canEnableTargetAutomaticProtection(_uiState.value, identity)) {
                 cancelStoppedRecovery()
                 AutomaticProtectionRuntime.start(getApplication(), identity)
-            } else _uiState.update { it.copy(appsMessage = "未能开启保护，请刷新后重试") }
+            } else _uiState.update { it.copy(appsMessage = "Chưa bật được bảo vệ, hãy làm mới rồi thử lại") }
         }
     }
 
@@ -1052,7 +1052,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 if (_uiState.value.showSystemApps == show) return@withLock
                 val saved = withContext(Dispatchers.IO) { AppsListPreferences.setShowSystemApps(getApplication(), show) }
                 _uiState.update { if (saved) it.copy(showSystemApps = show)
-                    else it.copy(appsMessage = "显示设置保存失败，请重试") }
+                    else it.copy(appsMessage = "Lưu thiết lập hiển thị bị lỗi, hãy thử lại") }
             }
         }
     }
@@ -1084,7 +1084,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     hiddenPreinstalledPackages = hidden,
                     visibleAppsLoadState = HomeSourceLoadState.LOADED) },
                 onFailure = { state.copy(visibleAppsLoadState = HomeSourceLoadState.FAILED,
-                    appsMessage = "应用列表读取失败，请重试") }) }
+                    appsMessage = "Đọc danh sách ứng dụng bị lỗi, hãy thử lại") }) }
         }
     }
 
@@ -1102,7 +1102,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshRecentsPreference(applied: Boolean) {
         _uiState.update { it.copy(hiddenFromRecents = RecentsVisibility.hidden(getApplication()),
-            recentsMessage = if (applied) null else "设置未生效，请重试。") }
+            recentsMessage = if (applied) null else "Thiết lập chưa có tác dụng, hãy thử lại.") }
     }
 
     private fun loadSelectedTargets() {
@@ -1131,7 +1131,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     targetSelectionLoadState = HomeSourceLoadState.LOADED,
                     targetSelectionStoreCorrupt = true,
                     targetSelection = current.targetSelection.copy(
-                        message = "已保存的应用选择记录损坏；为避免覆盖，需先明确清除记录",
+                        message = "Bản ghi ứng dụng đã chọn bị hỏng; để tránh ghi đè, cần xóa bản ghi trước",
                     ),
                 )
             }
@@ -1151,7 +1151,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                             identity = stored,
                             label = label,
                             status = TargetAutostartStatus.IDENTITY_CHANGED,
-                            detail = "应用身份已变化或应用已卸载；请移除后重新选择",
+                            detail = "Nhận dạng ứng dụng đã thay đổi hoặc ứng dụng đã bị gỡ; hãy bỏ rồi chọn lại",
                         )
                     }
                 }.sortedBy { it.label.lowercase() },

@@ -16,10 +16,10 @@ import org.junit.Test
 class AutomaticProtectionPresentationTest {
     @Test fun backendWaitDoesNotMisdiagnoseWorkingShizukuOrClaimRunningTime() {
         val waiting = AutomaticProtectionState(masterEnabled = true, waitingForService = true)
-        assertEquals("等待保护服务", automaticProtectionStatusLabel(waiting))
+        assertEquals("Đang chờ dịch vụ bảo vệ", automaticProtectionStatusLabel(waiting))
         assertFalse(waiting.waitingForPrivilege)
         assertNull(waiting.coreSessionStartedAtElapsedMillis)
-        assertEquals("等待 Shizuku", automaticProtectionStatusLabel(AutomaticProtectionState(waitingForPrivilege = true)))
+        assertEquals("Đang chờ Shizuku", automaticProtectionStatusLabel(AutomaticProtectionState(waitingForPrivilege = true)))
     }
     private val target = SelectedTargetUiState(SelectedTargetIdentity("org.telegram.messenger", 10434, 100, listOf("a".repeat(64))), "Telegram")
     private val ready = HomeUiState(selectedTargets = listOf(target), recoveryFirmwareSupported = true,
@@ -27,9 +27,9 @@ class AutomaticProtectionPresentationTest {
         shizuku = ShizukuStatusSnapshot(ShizukuStatus.READY_SHELL, "ready"))
 
     @Test fun notificationLabelsDescribeSettingsWithoutClaimingDrawerPresence() {
-        assertEquals("保护通知：允许显示", ProtectionNotificationVisibility.ALLOWED.label())
-        assertEquals("保护通知：系统已关闭", ProtectionNotificationVisibility.BLOCKED.label())
-        assertEquals("保护通知：状态未知", ProtectionNotificationVisibility.UNKNOWN.label())
+        assertEquals("Thông báo bảo vệ: được phép hiện", ProtectionNotificationVisibility.ALLOWED.label())
+        assertEquals("Thông báo bảo vệ: hệ thống đã tắt", ProtectionNotificationVisibility.BLOCKED.label())
+        assertEquals("Thông báo bảo vệ: chưa rõ trạng thái", ProtectionNotificationVisibility.UNKNOWN.label())
     }
 
     @Test fun notificationVisibilityDoesNotChangeConsentEligibility() {
@@ -97,10 +97,10 @@ class AutomaticProtectionPresentationTest {
         assertTrue(shown.savedAuthorization)
         assertTrue(shown.waitingForReconciliation)
         assertFalse(shown.enabled)
-        assertEquals("等待复检", automaticProtectionStatusLabel(shown))
+        assertEquals("Chờ kiểm tra lại", automaticProtectionStatusLabel(shown))
         assertFalse(canEnableAutomaticProtection(ready.copy(automaticProtection = waiting)))
         val normal = waiting.copy(waitingForReconciliation = false, enabled = true)
-        assertEquals("保护已开启", automaticProtectionStatusLabel(normal))
+        assertEquals("Đang bảo vệ", automaticProtectionStatusLabel(normal))
     }
 
     @Test fun transientWaitKeepsApplicationsProtectedButDoesNotClaimActiveDetection() {
@@ -114,11 +114,11 @@ class AutomaticProtectionPresentationTest {
             val shown = targetAutomaticProtectionState(waiting, row.identity)
             assertTrue(shown.savedAuthorization)
             assertFalse(shown.enabled)
-            assertEquals("等待复检", automaticProtectionStatusLabel(shown))
+            assertEquals("Chờ kiểm tra lại", automaticProtectionStatusLabel(shown))
         }
         assertFalse(guardianTilePresentation(waiting, actuallyProtecting = true).active)
         assertEquals(waiting.detail, guardianTilePresentation(waiting, actuallyProtecting = false).subtitle)
-        assertEquals("保护未开启", automaticProtectionStatusLabel(AutomaticProtectionState()))
-        assertEquals("保护已开启", automaticProtectionStatusLabel(previous))
+        assertEquals("Chưa bật bảo vệ", automaticProtectionStatusLabel(AutomaticProtectionState()))
+        assertEquals("Đang bảo vệ", automaticProtectionStatusLabel(previous))
     }
 }

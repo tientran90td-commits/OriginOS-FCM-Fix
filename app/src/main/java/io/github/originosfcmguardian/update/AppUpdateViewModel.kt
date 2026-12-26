@@ -40,10 +40,10 @@ internal class AppUpdateViewModel(application: Application) : AndroidViewModel(a
             try {
                 val available = withContext(Dispatchers.IO) { repository.check() }
                 mutableState.value = if (available == null) AppUpdateUiState(AppUpdatePhase.CURRENT,
-                    message = "已是最新版本") else AppUpdateUiState(AppUpdatePhase.AVAILABLE, available)
+                    message = "Đang là bản mới nhất") else AppUpdateUiState(AppUpdatePhase.AVAILABLE, available)
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) { mutableState.value = AppUpdateUiState(AppUpdatePhase.FAILED,
-                message = "检查失败，请稍后重试") }
+                message = "Tìm bản mới bị lỗi, hãy thử lại sau") }
         }
     }
 
@@ -60,11 +60,11 @@ internal class AppUpdateViewModel(application: Application) : AndroidViewModel(a
                         mutableState.update { it.copy(percent = percent) }
                     }
                 }
-                mutableState.update { it.copy(phase = AppUpdatePhase.READY, message = "下载完成") }
+                mutableState.update { it.copy(phase = AppUpdatePhase.READY, message = "Đã tải xong") }
                 prepareInstall(allowPermissionRequest = true)
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (_: Exception) { mutableState.update { it.copy(phase = AppUpdatePhase.AVAILABLE,
-                message = "下载或校验失败，请重试") } }
+                message = "Tải hoặc xác minh bị lỗi, hãy thử lại") } }
         }
     }
 
@@ -114,6 +114,6 @@ internal class AppUpdateViewModel(application: Application) : AndroidViewModel(a
     }
 
     fun launchFailed() {
-        mutableState.update { it.copy(phase = AppUpdatePhase.READY, launch = null, message = "无法打开安装页面，请重试") }
+        mutableState.update { it.copy(phase = AppUpdatePhase.READY, launch = null, message = "Không mở được trang cài đặt ứng dụng, hãy thử lại") }
     }
 }

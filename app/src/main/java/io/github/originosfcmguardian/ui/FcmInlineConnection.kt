@@ -49,7 +49,7 @@ internal fun selectFcmInlineConnection(manual: GmsConnectionUiState,
 }
 
 internal fun fcmInlineStatus(selection: FcmInlineSelection, nowElapsed: Long) =
-    if (selection.busy) FcmConnectionStatus("⚪ 读取中…", "FCM 读取中")
+    if (selection.busy) FcmConnectionStatus("⚪ Đang đọc…", "Đang đọc FCM")
     else fcmConnectionStatus(selection.observation, nowElapsed,
         selection.networkInvalid, selection.networkTrackingUnavailable)
 
@@ -62,7 +62,7 @@ internal fun FcmInlineConnection(manual: GmsConnectionUiState,
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .testTag("fcm-inline-read").semantics { contentDescription = "读取 FCM 连接状态" }) {
+            .testTag("fcm-inline-read").semantics { contentDescription = "Đọc trạng thái kết nối FCM" }) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = status.accessibilityLabel },
@@ -71,7 +71,7 @@ internal fun FcmInlineConnection(manual: GmsConnectionUiState,
                 if (" · " in status.text) Text(status.text.substringAfter(" · "),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(if (selection.busy) "读取中…" else "刷新",
+            Text(if (selection.busy) "Đang đọc…" else "Làm mới",
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
     }

@@ -88,7 +88,7 @@ data class SelectedTargetUiState(
     val label: String,
     val status: TargetAutostartStatus = TargetAutostartStatus.NOT_CHECKED,
     val evidence: GuardianAutostartRead? = null,
-    val detail: String = "尚未检查自启动权限",
+    val detail: String = "Chưa kiểm tra quyền hệ thống về tự khởi động",
     val stoppedSnapshot: TargetStoppedSnapshot = TargetStoppedSnapshot(),
 )
 

@@ -1,0 +1,40 @@
+name: Viet build
+on:
+  push:
+    branches: [viet]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Build unsigned release
+        run: bash ./gradlew --no-daemon --console=plain --max-workers=2 :app:assembleRelease 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Unit tests
+        if: always()
+        continue-on-error: true
+        run: bash ./gradlew --no-daemon --console=plain --max-workers=2 --continue :core:test :app:testDebugUnitTest 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+      - name: Publish output branch
+        if: always()
+        run: |
+          mkdir /tmp/out
+          B="$ANDROID_HOME/build-tools/36.0.0"
+          "$B/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/out/aligned-unsigned.apk || true
+          cp "$B/lib/apksigner.jar" /tmp/out/
+          tail -n 400 build.log > /tmp/out/build.log || true
+          tail -n 600 test.log > /tmp/out/test.log || true
+          cd /tmp/out
+          git init -q -b viet-output
+          git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "build of $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" viet-output

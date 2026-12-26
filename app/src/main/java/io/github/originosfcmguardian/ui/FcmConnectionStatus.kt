@@ -20,41 +20,41 @@ internal fun fcmDurationClock(durationMillis: Long?): String? {
 }
 
 internal fun fcmRelativeUpdate(sampledElapsed: Long, nowElapsed: Long): String {
-    if (nowElapsed < sampledElapsed) return "更新时间未知"
+    if (nowElapsed < sampledElapsed) return "Chưa rõ thời điểm cập nhật"
     val seconds = (nowElapsed - sampledElapsed) / 1_000
     return when {
-        seconds < 60 -> "更新于${seconds}秒前"
-        seconds < 3_600 -> "更新于${seconds / 60}分钟前"
-        seconds < 86_400 -> "更新于${seconds / 3_600}小时前"
-        else -> "更新于${seconds / 86_400}天前"
+        seconds < 60 -> "Cập nhật ${seconds} giây trước"
+        seconds < 3_600 -> "Cập nhật ${seconds / 60} phút trước"
+        seconds < 86_400 -> "Cập nhật ${seconds / 3_600} giờ trước"
+        else -> "Cập nhật ${seconds / 86_400} ngày trước"
     }
 }
 
 internal fun fcmConnectionStatus(observation: GmsConnectionObservation?, nowElapsed: Long,
     networkInvalid: Boolean = false, networkTrackingUnavailable: Boolean = false): FcmConnectionStatus {
     val sample = observation as? GmsConnectionObservation.Sample ?: return when (observation) {
-        null -> FcmConnectionStatus("⚪ 尚未读取", "FCM 尚未读取")
-        else -> FcmConnectionStatus("🟡 无法读取", "FCM 当前状态无法读取")
+        null -> FcmConnectionStatus("⚪ Chưa đọc", "Chưa đọc FCM")
+        else -> FcmConnectionStatus("🟡 Không đọc được", "Không đọc được trạng thái FCM hiện tại")
     }
     val source = sample.gcmService
     val elapsed = source.elapsedRealtimeMillis
     val age = fcmRelativeUpdate(elapsed ?: sample.elapsedRealtimeMillis, nowElapsed)
-    fun status(symbol: String, label: String) = FcmConnectionStatus("$symbol $label · $age", "FCM $label，取样$age")
-    if (networkInvalid) return status("⚪", "网络已变化")
-    if (networkTrackingUnavailable) return status("⚪", "网络待确认")
+    fun status(symbol: String, label: String) = FcmConnectionStatus("$symbol $label · $age", "FCM $label. $age")
+    if (networkInvalid) return status("⚪", "Mạng đã đổi")
+    if (networkTrackingUnavailable) return status("⚪", "Chưa rõ mạng")
     if (!sample.isFresh(nowElapsed) || elapsed != null &&
-        (nowElapsed < elapsed || nowElapsed - elapsed > 30_000)) return status("⚪", "状态已过期")
+        (nowElapsed < elapsed || nowElapsed - elapsed > 30_000)) return status("⚪", "Thông tin đã cũ")
     if (elapsed == null || source.completeness != SourceCompleteness.COMPLETE ||
-        source.state == GcmConnectionState.UNKNOWN) return status("🟡", "状态未知")
+        source.state == GcmConnectionState.UNKNOWN) return status("🟡", "Chưa rõ trạng thái")
     return when (source.state) {
         GcmConnectionState.REPORTED_CONNECTED -> {
             val duration = fcmDurationClock(source.connectedDurationMillis)
-            FcmConnectionStatus("🟢 ${duration ?: "时长未知"} · $age",
-                "FCM 已连接，取样时连接时长${duration ?: "未知"}，取样$age")
+            FcmConnectionStatus("🟢 ${duration ?: "Chưa rõ thời gian"} · $age",
+                "FCM đã kết nối, thời gian kết nối lúc đọc: ${duration ?: "chưa rõ"}. $age")
         }
-        GcmConnectionState.REPORTED_DISCONNECTED -> status("🔴", "未连接")
-        GcmConnectionState.SERVICE_ABSENT -> status("🔴", "服务未运行")
-        GcmConnectionState.UNKNOWN -> status("🟡", "状态未知")
+        GcmConnectionState.REPORTED_DISCONNECTED -> status("🔴", "Chưa kết nối")
+        GcmConnectionState.SERVICE_ABSENT -> status("🔴", "Dịch vụ chưa chạy")
+        GcmConnectionState.UNKNOWN -> status("🟡", "Chưa rõ trạng thái")
     }
 }
 

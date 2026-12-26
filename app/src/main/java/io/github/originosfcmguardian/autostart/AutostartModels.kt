@@ -17,7 +17,7 @@ enum class AutostartUiStatus {
 data class GuardianAutostartUiState(
     val status: AutostartUiStatus = AutostartUiStatus.NOT_CHECKED,
     val evidence: GuardianAutostartRead? = null,
-    val detail: String = "尚未检查 Guardian 自启动状态",
+    val detail: String = "Chưa kiểm tra trạng thái tự khởi động của Guardian",
 )
 
 /** One-shot lifecycle gate: a return is valid only after a successful launch and actual pause. */

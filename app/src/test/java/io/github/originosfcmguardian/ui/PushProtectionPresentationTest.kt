@@ -58,7 +58,7 @@ class PushProtectionPresentationTest {
         assertEquals(1, disabled)
         assertTrue(pushProtectionRequested(on.copy(fcmProtection = FcmProtectionUiState(
             configured = true, maintenance = FcmMaintenanceState.WAITING_HOST))))
-        assertEquals("等待 Shizuku", pushProtectionStatus(on.copy(
+        assertEquals("Đang chờ Shizuku", pushProtectionStatus(on.copy(
             automaticProtection = on.automaticProtection.copy(waitingForPrivilege = true))))
     }
 
@@ -87,7 +87,7 @@ class PushProtectionPresentationTest {
             assertTrue(pushProtectionToggleEnabled(state))
             assertEquals(PushProtectionEnableAction.NONE, pushProtectionEnableAction(state))
             assertEquals(issue.detail, fcmProtectionGuidance(fcm))
-            assertFalse(listOf("点击", "重试", "重新开启", "重新授权", "重新确认").any { it in issue.detail })
+            assertFalse(listOf("点击", "Thử lại", "重新开启", "重新授权", "重新确认").any { it in issue.detail })
             pushProtectionStatus(state)
         }
         assertEquals(titles.size, titles.toSet().size)
@@ -108,6 +108,6 @@ class PushProtectionPresentationTest {
             maintenance = FcmMaintenanceState.STOP_PENDING))
         assertFalse(pushProtectionRequested(pausedWithLeftover))
         assertTrue(canStartPushProtection(pausedWithLeftover))
-        assertEquals("保护未开启", pushProtectionStatus(pausedWithLeftover))
+        assertEquals("Chưa bật bảo vệ", pushProtectionStatus(pausedWithLeftover))
     }
 }

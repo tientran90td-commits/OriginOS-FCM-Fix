@@ -20,7 +20,7 @@ internal class RecoveryAdmission {
             // This caller has no session or receipt. Do not borrow the admitted request's journal.
             return StoppedRecoveryResult(
                 StoppedRecoveryOutcome.BLOCKED,
-                "已有恢复操作正在进行，尚未进入本次恢复",
+                "Đang có một lần khôi phục khác, chưa bắt đầu lần này",
                 admissionBusy = true,
             )
         }

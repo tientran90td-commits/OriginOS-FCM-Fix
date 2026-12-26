@@ -25,7 +25,7 @@ import java.util.Locale
 data class GmsConnectionUiState(
     val visible: Boolean = false, val busy: Boolean = false,
     val observation: GmsConnectionObservation? = null,
-    val networkBackground: String = "尚未取样", val networkKey: String? = null,
+    val networkBackground: String = "Chưa đọc", val networkKey: String? = null,
     val networkChanged: Boolean = false,
     val networkTrackingAvailable: Boolean = false,
     val heartbeatBusy: Boolean = false,
@@ -36,9 +36,9 @@ data class GmsConnectionUiState(
 )
 
 internal fun gmsHeartbeatMessage(status: GmsHeartbeatStatus): String = when (status) {
-    GmsHeartbeatStatus.NOT_SENT -> "心跳未发送，请检查连接与 Shizuku 授权。"
-    GmsHeartbeatStatus.REQUESTED -> "已请求心跳。"
-    GmsHeartbeatStatus.UNKNOWN -> "无法确认请求结果，请重新读取连接状态。"
+    GmsHeartbeatStatus.NOT_SENT -> "Chưa gửi heartbeat, hãy kiểm tra kết nối và quyền Shizuku."
+    GmsHeartbeatStatus.REQUESTED -> "Đã yêu cầu heartbeat."
+    GmsHeartbeatStatus.UNKNOWN -> "Không xác nhận được kết quả, hãy đọc lại trạng thái kết nối."
 }
 internal data class GmsNetworkContext(val key: String, val summary: String)
 internal fun gmsNetworkContext(context: Context): GmsNetworkContext = runCatching {
@@ -50,47 +50,47 @@ internal fun gmsNetworkContext(context: Context): GmsNetworkContext = runCatchin
     val vpn = caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
     val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
     GmsNetworkContext("${network?.networkHandle}:$wifi:$cell:$vpn:$validated",
-        "${when { vpn -> "VPN"; wifi -> "Wi-Fi"; cell -> "移动网络"; network != null -> "其他网络"; else -> "无默认网络" }}；系统验证=${if (validated) "是" else "否"}")
-}.getOrElse { GmsNetworkContext("unknown", "默认网络背景不可读取") }
+        "${when { vpn -> "VPN"; wifi -> "Wi-Fi"; cell -> "Mạng di động"; network != null -> "Mạng khác"; else -> "Không có mạng mặc định" }}; hệ thống xác minh=${if (validated) "có" else "không"}")
+}.getOrElse { GmsNetworkContext("unknown", "Không đọc được thông tin mạng mặc định") }
 
 internal fun gmsSampleHeadline(sample: GmsConnectionObservation.Sample, nowElapsed: Long, networkChanged: Boolean): String = when {
-    networkChanged -> "网络已变化，请重新读取。"
-    !sample.isFresh(nowElapsed) -> "状态已过期，请重新读取。"
-    else -> "FCM 连接状态未知"
+    networkChanged -> "Mạng đã đổi, hãy đọc lại."
+    !sample.isFresh(nowElapsed) -> "Thông tin đã cũ, hãy đọc lại."
+    else -> "Chưa rõ trạng thái kết nối FCM"
 }
 
 internal fun gmsServiceHeadline(sample: GmsConnectionObservation.Sample, nowElapsed: Long, networkChanged: Boolean): String {
     val source = sample.gcmService
     val sampledElapsed = source.elapsedRealtimeMillis
     return when {
-        networkChanged -> "网络已变化，请重新读取。"
+        networkChanged -> "Mạng đã đổi, hãy đọc lại."
         sampledElapsed == null || source.completeness != SourceCompleteness.COMPLETE ||
-            source.state == GcmConnectionState.UNKNOWN -> "FCM 连接状态未知"
+            source.state == GcmConnectionState.UNKNOWN -> "Chưa rõ trạng thái kết nối FCM"
         !sample.isFresh(nowElapsed) || nowElapsed < sampledElapsed ||
-            nowElapsed - sampledElapsed > 30_000 -> "状态已过期，请重新读取。"
+            nowElapsed - sampledElapsed > 30_000 -> "Thông tin đã cũ, hãy đọc lại."
         source.state == GcmConnectionState.REPORTED_CONNECTED ->
-            "FCM 已连接 · ${gmsConnectedDurationText(source.connectedDurationMillis)}"
-        source.state == GcmConnectionState.SERVICE_ABSENT -> "FCM 服务未运行"
-        else -> "FCM 已断开"
+            "FCM đã kết nối · ${gmsConnectedDurationText(source.connectedDurationMillis)}"
+        source.state == GcmConnectionState.SERVICE_ABSENT -> "Dịch vụ FCM chưa chạy"
+        else -> "FCM đã mất kết nối"
     }
 }
 
 /** Fixed GMS-reported duration for this read; never extrapolate from clocks or socket evidence. */
 internal fun gmsConnectedDurationText(durationMillis: Long?): String {
-    if (durationMillis == null || durationMillis < 0) return "连接时长未知"
+    if (durationMillis == null || durationMillis < 0) return "Chưa rõ thời gian kết nối"
     val seconds = durationMillis / 1_000
     val duration = when {
-        seconds < 60 -> "${seconds}秒"
-        seconds < 3_600 -> "${seconds / 60}分${seconds % 60}秒"
-        else -> "${seconds / 3_600}小时${seconds % 3_600 / 60}分${seconds % 60}秒"
+        seconds < 60 -> "${seconds} giây"
+        seconds < 3_600 -> "${seconds / 60} phút ${seconds % 60} giây"
+        else -> "${seconds / 3_600} giờ ${seconds % 3_600 / 60} phút ${seconds % 60} giây"
     }
-    return "连接时长 $duration"
+    return "Đã kết nối $duration"
 }
 
 internal fun gmsObservationUpdateText(sample: GmsConnectionObservation.Sample): String {
     val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
         .format(Date(sample.gcmService.observedAtMillis ?: sample.observedAtMillis))
-    return "更新于$time"
+    return "Cập nhật $time"
 }
 
 @Composable
@@ -99,19 +99,19 @@ fun GmsConnectionDialog(state: GmsConnectionUiState, onRead: () -> Unit, onDismi
     val nowElapsed = fcmPresentationClock(state.observation)
     val status = fcmConnectionStatus(state.observation, nowElapsed,
         networkInvalid = state.networkChanged, networkTrackingUnavailable = !state.networkTrackingAvailable)
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("FCM 连接") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Kết nối FCM") },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(status.text, modifier = Modifier.clearAndSetSemantics { contentDescription = status.accessibilityLabel },
                 style = MaterialTheme.typography.titleMedium)
-            if (state.busy) Text(if (state.heartbeatBusy) "正在请求心跳…" else "读取中…")
-            OutlinedButton(onClick = onHeartbeat, enabled = !state.busy && manualHeartbeatAllowed) { Text("触发一次心跳") }
-            if (!manualHeartbeatAllowed) Text("请先关闭 FCM 保护，再请求心跳。")
+            if (state.busy) Text(if (state.heartbeatBusy) "Đang yêu cầu heartbeat…" else "Đang đọc…")
+            OutlinedButton(onClick = onHeartbeat, enabled = !state.busy && manualHeartbeatAllowed) { Text("Gửi heartbeat một lần") }
+            if (!manualHeartbeatAllowed) Text("Hãy tắt bảo vệ FCM trước rồi mới yêu cầu heartbeat.")
             state.heartbeatStatus?.let { Text(gmsHeartbeatMessage(it)) }
             if (state.observation == null || state.observation is GmsConnectionObservation.Unknown)
-                Text("请确认 Shizuku 已授权，再读取一次。", style = MaterialTheme.typography.bodySmall)
+                Text("Hãy chắc chắn Shizuku đã được cấp quyền rồi đọc lại.", style = MaterialTheme.typography.bodySmall)
             if (state.observation is GmsConnectionObservation.Sample && !state.networkTrackingAvailable)
-                Text("无法确认网络变化，请重新读取。", style = MaterialTheme.typography.bodySmall)
+                Text("Không xác nhận được thay đổi mạng, hãy đọc lại.", style = MaterialTheme.typography.bodySmall)
         } },
-        confirmButton = { TextButton(onClick = onRead, enabled = !state.busy) { Text("读取一次") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(if (state.busy) "取消并关闭" else "关闭") } })
+        confirmButton = { TextButton(onClick = onRead, enabled = !state.busy) { Text("Đọc một lần") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(if (state.busy) "Hủy và đóng" else "Đóng") } })
 }

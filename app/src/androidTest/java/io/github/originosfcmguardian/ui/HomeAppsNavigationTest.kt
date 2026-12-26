@@ -56,10 +56,10 @@ class HomeAppsNavigationTest {
         listOf(ShizukuStatus.READY_SHELL, ShizukuStatus.NOT_RUNNING).forEach { status ->
             compose.runOnIdle { state.value = state.value.copy(shizuku = ShizukuStatusSnapshot(status, "fixture")) }
             // No scroll: the shortcut belongs to the first card, not a separate bottom card.
-            compose.onNodeWithContentDescription("连接与后台设置").assertIsDisplayed().performClick()
-            compose.onNodeWithText("工作模式").assertIsDisplayed()
-            compose.onNodeWithText("返回").performClick()
-            compose.onNodeWithContentDescription("连接与后台设置").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Cài đặt kết nối và chạy nền").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Chế độ hoạt động").assertIsDisplayed()
+            compose.onNodeWithText("Quay lại").performClick()
+            compose.onNodeWithContentDescription("Cài đặt kết nối và chạy nền").assertIsDisplayed()
         }
         compose.runOnIdle {
             assertEquals(0, actions); assertEquals(0, starts); assertEquals(0, stops); assertEquals(0, checks)
@@ -71,16 +71,16 @@ class HomeAppsNavigationTest {
         val state = mutableStateOf(HomeUiState(shizuku = ShizukuStatusSnapshot(ShizukuStatus.NOT_INSTALLED, "missing")))
         compose.setContent { Fixture(state.value, shizukuAction = { actions++ }) }
         compose.runOnIdle { assertEquals(0, actions) }
-        compose.onNodeWithText("获取 Shizuku").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Tải Shizuku").assertIsDisplayed().performClick()
         compose.runOnIdle {
             assertEquals(1, actions)
             state.value = state.value.copy(shizuku = ShizukuStatusSnapshot(ShizukuStatus.NOT_RUNNING, "stopped"))
         }
-        compose.onNodeWithText("获取 Shizuku").assertDoesNotExist()
-        compose.onNodeWithText("打开 Shizuku").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Tải Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Mở Shizuku").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(2, actions) }
         compose.onNodeWithText("管理应用（0）").assertDoesNotExist()
-        compose.onNodeWithContentDescription("连接与后台设置").assertExists()
+        compose.onNodeWithContentDescription("Cài đặt kết nối và chạy nền").assertExists()
     }
 
     @Test fun homePermissionActionOnlyInvokesShizukuCallbackWithoutProtectionStopOrChecks() {
@@ -93,10 +93,10 @@ class HomeAppsNavigationTest {
         compose.setContent { Fixture(state, stop = { stops++ }, shizukuAction = { actions++ },
             check = { checks++ }, startProtection = { starts++ }) }
         compose.runOnIdle { assertEquals(0, actions); assertEquals(0, starts); assertEquals(0, stops); assertEquals(0, checks) }
-        compose.onNodeWithText("Shizuku 授权").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, actions); assertEquals(0, starts); assertEquals(0, stops); assertEquals(0, checks) }
         compose.onNodeWithText("Shizuku").assertExists()
-        compose.onNodeWithText("返回").assertDoesNotExist()
+        compose.onNodeWithText("Quay lại").assertDoesNotExist()
     }
 
     @Test fun homeBlockedPermissionRootAndErrorOpenManagerUsingExistingMapping() {
@@ -104,15 +104,15 @@ class HomeAppsNavigationTest {
         val state = mutableStateOf(HomeUiState(shizuku = ShizukuStatusSnapshot(
             ShizukuStatus.PERMISSION_REQUIRED, "blocked fixture", authorizationBlocked = true)))
         compose.setContent { Fixture(state.value, shizukuAction = { actions++ }) }
-        compose.onNodeWithText("Shizuku 授权").assertDoesNotExist()
-        compose.onNodeWithText("打开 Shizuku").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Mở Shizuku").assertIsDisplayed().performClick()
         listOf(ShizukuStatus.READY_ROOT, ShizukuStatus.ERROR).forEachIndexed { index, status ->
             compose.runOnIdle {
                 assertEquals(index + 1, actions)
                 state.value = state.value.copy(shizuku = ShizukuStatusSnapshot(status, "fixture"))
             }
-            compose.onNodeWithText("Shizuku 授权").assertDoesNotExist()
-            compose.onNodeWithText("打开 Shizuku").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Cấp quyền Shizuku").assertDoesNotExist()
+            compose.onNodeWithText("Mở Shizuku").assertIsDisplayed().performClick()
         }
         compose.runOnIdle { assertEquals(3, actions) }
     }
@@ -122,14 +122,14 @@ class HomeAppsNavigationTest {
         val ready = ShizukuStatusSnapshot(ShizukuStatus.READY_SHELL, "ready fixture")
         val state = mutableStateOf(HomeUiState(shizuku = ready))
         compose.setContent { Fixture(state.value, shizukuAction = { actions++ }) }
-        compose.onNodeWithText("Shizuku 授权").assertDoesNotExist()
-        compose.onNodeWithText("打开 Shizuku").assertDoesNotExist()
-        compose.onNodeWithText("获取 Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Mở Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Tải Shizuku").assertDoesNotExist()
         compose.runOnIdle { state.value = state.value.copy(shizuku = ShizukuStatusSnapshot(ShizukuStatus.PERMISSION_REQUIRED, "fixture")) }
-        compose.onNodeWithText("Shizuku 授权").assertExists()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertExists()
         compose.runOnIdle { state.value = state.value.copy(shizuku = ready) }
-        compose.onNodeWithText("Shizuku 授权").assertDoesNotExist()
-        compose.onNodeWithText("打开 Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Cấp quyền Shizuku").assertDoesNotExist()
+        compose.onNodeWithText("Mở Shizuku").assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, actions) }
     }
 
@@ -137,34 +137,34 @@ class HomeAppsNavigationTest {
         var stops = 0
         val version = BuildConfig.VERSION_NAME
         compose.setContent { Fixture(HomeUiState(), stop = { stops++ }) }
-        compose.onNodeWithText("关于").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Giới thiệu").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("OriginOS FCM Guardian").assertExists()
         compose.onNodeWithText(version).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("检查更新").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("导出日志").assertDoesNotExist()
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithText("Tìm bản mới").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Xuất nhật ký").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         compose.onNodeWithText(version).assertDoesNotExist()
-        compose.onNodeWithText("关于").assertDoesNotExist()
+        compose.onNodeWithText("Giới thiệu").assertDoesNotExist()
         openSettings()
-        compose.onNodeWithText("关于").assertDoesNotExist()
+        compose.onNodeWithText("Giới thiệu").assertDoesNotExist()
         compose.onNodeWithText(version).assertDoesNotExist()
-        compose.onNodeWithText("检查更新").assertDoesNotExist()
+        compose.onNodeWithText("Tìm bản mới").assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, stops) }
-        compose.onNodeWithText("后台设置").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("通知显示设置").assertExists()
-        compose.onNodeWithText("打开自启动设置").assertExists()
-        compose.onNodeWithContentDescription("最近任务隐藏开关").assertExists()
+        compose.onNodeWithText("Cài đặt chạy nền").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Cài đặt hiện thông báo").assertExists()
+        compose.onNodeWithText("Mở cài đặt tự khởi động").assertExists()
+        compose.onNodeWithContentDescription("Công tắc ẩn khỏi đa nhiệm").assertExists()
         compose.onNodeWithText("后台与通知").assertDoesNotExist()
         compose.onNodeWithText("自启动设置").assertDoesNotExist()
         compose.onNodeWithText("诊断").assertDoesNotExist()
-        compose.onNodeWithText("导出日志").performScrollTo().assertIsDisplayed().assertHasClickAction()
-        compose.onAllNodesWithText("导出日志").assertCountEquals(1)
+        compose.onNodeWithText("Xuất nhật ký").performScrollTo().assertIsDisplayed().assertHasClickAction()
+        compose.onAllNodesWithText("Xuất nhật ký").assertCountEquals(1)
         compose.onNodeWithText("包含软件信息").assertDoesNotExist()
         compose.onNodeWithText("导出脱敏日志").assertDoesNotExist()
-        compose.onNodeWithText("返回").performClick()
-        compose.onNodeWithText("关于").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Quay lại").performClick()
+        compose.onNodeWithText("Giới thiệu").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(version).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("导出日志").assertDoesNotExist()
+        compose.onNodeWithText("Xuất nhật ký").assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, stops) }
     }
 
@@ -173,20 +173,20 @@ class HomeAppsNavigationTest {
         compose.onNodeWithText("Shizuku").assertExists()
         compose.onNodeWithText("原始状态记录").assertDoesNotExist()
         compose.onNodeWithText("定期巡检").assertDoesNotExist()
-        compose.onNodeWithContentDescription("应用标签").performClick()
-        compose.onNodeWithContentDescription("搜索名称或包名").performTextInput("Other")
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
+        compose.onNodeWithContentDescription("Tìm theo tên hoặc tên gói").performTextInput("Other")
         compose.onNodeWithTag("app-details:${other.identity.packageName}:true").assertExists()
         compose.onNodeWithText("Telegram").assertDoesNotExist()
         openSettings()
-        compose.onNodeWithText("工作模式").assertExists()
-        compose.onNodeWithText("返回").performClick()
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithText("Chế độ hoạt động").assertExists()
+        compose.onNodeWithText("Quay lại").performClick()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         try {
             // Discriminate navigation/focus from search filtering before changing production.
-            compose.onNodeWithText("返回").assertDoesNotExist()
+            compose.onNodeWithText("Quay lại").assertDoesNotExist()
             compose.onNodeWithContentDescription("已保护（0）").assertExists()
-            compose.onNodeWithContentDescription("应用标签").assertIsSelected()
-            compose.onNodeWithContentDescription("搜索名称或包名").assertTextContains("Other")
+            compose.onNodeWithContentDescription("Thẻ Ứng dụng").assertIsSelected()
+            compose.onNodeWithContentDescription("Tìm theo tên hoặc tên gói").assertTextContains("Other")
             compose.onNodeWithTag("app-details:${other.identity.packageName}:true").assertExists()
         } catch (failure: AssertionError) {
             // Synthetic fixture only: contains no installed-app data or pairing secrets.
@@ -199,15 +199,15 @@ class HomeAppsNavigationTest {
 
     @Test fun eachRecipientHasOwnAutomaticToggleAndRowDetailsOnlyShowRecheck() {
         compose.setContent { Fixture(HomeUiState(selectedTargets = listOf(telegram, other))) }
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         compose.onNodeWithContentDescription("Telegram 自动保护选择").assertExists()
         compose.onNodeWithContentDescription("Other 自动保护选择").assertExists()
         compose.onNodeWithText("example.other").assertExists()
         compose.onNodeWithTag("app-details:${other.identity.packageName}:true").performClick()
-        compose.onNodeWithText("系统设置").assertDoesNotExist()
-        compose.onNodeWithText("移除").assertDoesNotExist()
-        compose.onNodeWithText("详情").assertDoesNotExist()
-        compose.onNodeWithText("复检").assertExists()
+        compose.onNodeWithText("Cài đặt hệ thống").assertDoesNotExist()
+        compose.onNodeWithText("Bỏ").assertDoesNotExist()
+        compose.onNodeWithText("Chi tiết").assertDoesNotExist()
+        compose.onNodeWithText("kiểm tra lại").assertExists()
         compose.onNodeWithText("复检结果：尚未检查").assertExists()
     }
 
@@ -218,11 +218,11 @@ class HomeAppsNavigationTest {
                 .filterIsInstance<ComponentActivity>().first()
             Fixture(HomeUiState())
         }
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         openSettings()
         compose.runOnIdle { checkNotNull(activity).onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Shizuku").assertExists()
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         compose.onNodeWithContentDescription("已保护（0）").assertExists()
         compose.runOnIdle { checkNotNull(activity).onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Shizuku").assertExists()
@@ -239,22 +239,22 @@ class HomeAppsNavigationTest {
             state.value = state.value.copy(automaticProtection = masterOffAutomaticProtectionState(
                 state.value.automaticProtection, "已关闭；应用选择保留"))
         }) }
-        compose.onNodeWithContentDescription("FCM推送保护开关").performScrollTo().assertIsOn().performClick()
-        compose.onNodeWithContentDescription("FCM推送保护开关").assertIsOff()
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ thông báo FCM").performScrollTo().assertIsOn().performClick()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ thông báo FCM").assertIsOff()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         compose.onNodeWithContentDescription("已保护（1）").assertExists()
         compose.onNodeWithContentDescription("Telegram 自动保护选择").assertIsOn()
         openSettings()
-        compose.onNodeWithText("后台设置").assertExists()
+        compose.onNodeWithText("Cài đặt chạy nền").assertExists()
         compose.onNodeWithText("诊断").assertDoesNotExist()
-        compose.onNodeWithText("返回").performClick()
-        compose.onNodeWithContentDescription("FCM推送保护开关").assertIsOff()
+        compose.onNodeWithText("Quay lại").performClick()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ thông báo FCM").assertIsOff()
         compose.runOnIdle { assertEquals(1, stops); assertEquals(listOf(telegram.identity), state.value.automaticProtection.configuredIdentities) }
     }
 
     private fun openSettings() {
-        compose.onNodeWithContentDescription("主页标签").performClick()
-        compose.onNodeWithContentDescription("连接与后台设置").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Thẻ Trang chủ").performClick()
+        compose.onNodeWithContentDescription("Cài đặt kết nối và chạy nền").performScrollTo().performClick()
     }
 
     @Composable private fun Fixture(state: HomeUiState, stop: () -> Unit = {}, stopMonitor: () -> Unit = {},

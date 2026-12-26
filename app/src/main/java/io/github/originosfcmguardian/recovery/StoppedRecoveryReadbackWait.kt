@@ -15,7 +15,7 @@ internal fun awaitStoppedRecoveryReadback(
 ): StoppedRecoveryResult {
     if (initial.outcome != StoppedRecoveryOutcome.STILL_STOPPED) return initial
     val deadline = nowNanos() + TimeUnit.SECONDS.toNanos(8)
-    fun unknown() = StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "恢复结果待确认，请只读核对；不会重复执行")
+    fun unknown() = StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "Kết quả khôi phục đang chờ xác nhận, hãy xem lại kết quả; lệnh sẽ không chạy lặp")
     return try {
         repeat(8) {
             if (!active()) return unknown()
@@ -27,11 +27,11 @@ internal fun awaitStoppedRecoveryReadback(
             if (observation.identity != identity || !observation.hasVerifiedPackageUid) return unknown()
             if (nowNanos() > deadline) return unknown()
             if (!observation.stopped) return StoppedRecoveryResult(
-                StoppedRecoveryOutcome.FLAG_CLEARED, "操作成功：已解除停止限制，通知送达需另行确认",
+                StoppedRecoveryOutcome.FLAG_CLEARED, "Thành công: đã gỡ trạng thái buộc dừng, thông báo có về không cần xem riêng",
                 commandSucceeded = initial.commandSucceeded,
             )
         }
-        StoppedRecoveryResult(StoppedRecoveryOutcome.STILL_STOPPED, "操作未成功：观察期内仍有停止限制",
+        StoppedRecoveryResult(StoppedRecoveryOutcome.STILL_STOPPED, "Chưa thành công: ứng dụng vẫn bị buộc dừng trong thời gian theo dõi",
             commandSucceeded = initial.commandSucceeded)
     } catch (_: Exception) { unknown() }
 }

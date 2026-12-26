@@ -101,12 +101,12 @@ internal object ProtectionLifecycleDiagnostics {
     })
 
     fun recordPause(detail: String) = record(ProtectionLifecycleEventKind.RUNTIME_PAUSED, when {
-        "Shizuku" in detail || "权限" in detail -> ProtectionLifecycleReason.PRIVILEGE
-        "前台服务" in detail -> ProtectionLifecycleReason.FOREGROUND_SERVICE
-        "身份" in detail || "应用变化" in detail -> ProtectionLifecycleReason.IDENTITY
-        "记录" in detail || "回执" in detail || "复检" in detail -> ProtectionLifecycleReason.JOURNAL
-        "授权" in detail -> ProtectionLifecycleReason.AUTHORITY
-        "恢复" in detail -> ProtectionLifecycleReason.RECOVERY_RESULT
+        detail.contains("Shizuku", ignoreCase = true) || detail.contains("quyền hệ thống", ignoreCase = true) -> ProtectionLifecycleReason.PRIVILEGE
+        detail.contains("dịch vụ nền", ignoreCase = true) -> ProtectionLifecycleReason.FOREGROUND_SERVICE
+        detail.contains("nhận dạng", ignoreCase = true) || detail.contains("ứng dụng thay đổi", ignoreCase = true) -> ProtectionLifecycleReason.IDENTITY
+        detail.contains("bản ghi", ignoreCase = true) || detail.contains("biên nhận", ignoreCase = true) || detail.contains("kiểm tra lại", ignoreCase = true) -> ProtectionLifecycleReason.JOURNAL
+        detail.contains("quyền", ignoreCase = true) -> ProtectionLifecycleReason.AUTHORITY
+        detail.contains("khôi phục", ignoreCase = true) -> ProtectionLifecycleReason.RECOVERY_RESULT
         else -> ProtectionLifecycleReason.UNKNOWN
     })
 

@@ -52,42 +52,42 @@ internal class StoppedRecoveryEngine(
             ))
         }
         return try {
-            check(active()) { "操作已中断" }
+            check(active()) { "Thao tác bị ngắt" }
             when (val preflight = guard(observe(id))) {
-                StoppedRecoveryPreflight.NoWriteNeeded -> return result(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "停止标记已解除，消息接收尚未验证")
-                is StoppedRecoveryPreflight.Blocked -> return result(StoppedRecoveryOutcome.BLOCKED, "执行前阻止：${preflight.reason}")
+                StoppedRecoveryPreflight.NoWriteNeeded -> return result(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "Đã gỡ trạng thái buộc dừng, chưa kiểm chứng việc nhận tin")
+                is StoppedRecoveryPreflight.Blocked -> return result(StoppedRecoveryOutcome.BLOCKED, "Bị chặn trước khi chạy: ${preflight.reason}")
                 StoppedRecoveryPreflight.ReadyForServerRecheck -> Unit
             }
             stage = RecoveryFailureStage.CAPABILITY
-            check(active()) { "操作已中断" }
-            if (!capable()) return result(StoppedRecoveryOutcome.BLOCKED, "系统恢复接口暂不可用")
+            check(active()) { "Thao tác bị ngắt" }
+            if (!capable()) return result(StoppedRecoveryOutcome.BLOCKED, "Tạm thời không dùng được giao diện khôi phục của hệ thống")
             stage = RecoveryFailureStage.CLAIM
-            check(claim(id)) { "请求已使用或持久记录不可用" }
+            check(claim(id)) { "Yêu cầu đã dùng hoặc không có bản ghi lưu trữ" }
             claimed = true
             stage = RecoveryFailureStage.FINAL_READ
-            check(active()) { "派发后操作已中断" }
+            check(active()) { "Thao tác bị ngắt sau khi gửi lệnh" }
             // Claim/callback IO may take time: independently repeat all guards immediately before write.
             when (val finalGuard = guard(observe(id))) {
-                StoppedRecoveryPreflight.NoWriteNeeded -> return result(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "停止标记已解除，消息接收尚未验证")
-                is StoppedRecoveryPreflight.Blocked -> return result(StoppedRecoveryOutcome.UNCONFIRMED, "派发后校验不可用：${finalGuard.reason}，先只读复检")
+                StoppedRecoveryPreflight.NoWriteNeeded -> return result(StoppedRecoveryOutcome.NO_WRITE_NEEDED, "Đã gỡ trạng thái buộc dừng, chưa kiểm chứng việc nhận tin")
+                is StoppedRecoveryPreflight.Blocked -> return result(StoppedRecoveryOutcome.UNCONFIRMED, "Không kiểm tra được sau khi gửi lệnh: ${finalGuard.reason}, hãy kiểm tra lại trước")
                 StoppedRecoveryPreflight.ReadyForServerRecheck -> Unit
             }
             stage = RecoveryFailureStage.UNSTOP
-            check(active()) { "派发后操作已中断" }
+            check(active()) { "Thao tác bị ngắt sau khi gửi lệnh" }
             val exit = unstop()
             commandSucceeded = exit == 0
             stage = RecoveryFailureStage.READBACK
-            check(active()) { "执行后操作已中断" }
+            check(active()) { "Thao tác bị ngắt sau khi chạy" }
             val after = (observe(id) as? StoppedTargetObservation.Known)?.takeIf { it.requestId == id && it.hasVerifiedPackageUid }
-            check(active()) { "读回已中断" }
+            check(active()) { "Bị ngắt khi đọc kết quả" }
             when (classifyStoppedRecoveryReadback(StoppedRecoveryRequest(id, expected), after?.identity, after?.stopped)) {
-                StoppedRecoveryReadback.FLAG_CLEARED -> result(StoppedRecoveryOutcome.FLAG_CLEARED, "已确认标准停止标记解除；消息接收尚未验证（exit=$exit）")
-                StoppedRecoveryReadback.STILL_STOPPED -> result(StoppedRecoveryOutcome.STILL_STOPPED, "标准停止标记仍为停止；消息接收未验证（exit=$exit）")
-                StoppedRecoveryReadback.UNCONFIRMED -> result(StoppedRecoveryOutcome.UNCONFIRMED, "执行结果待确认，先只读复检")
+                StoppedRecoveryReadback.FLAG_CLEARED -> result(StoppedRecoveryOutcome.FLAG_CLEARED, "Đã xác nhận gỡ trạng thái buộc dừng; chưa kiểm chứng việc nhận tin (exit=$exit)")
+                StoppedRecoveryReadback.STILL_STOPPED -> result(StoppedRecoveryOutcome.STILL_STOPPED, "Ứng dụng vẫn đang bị buộc dừng; chưa kiểm chứng việc nhận tin (exit=$exit)")
+                StoppedRecoveryReadback.UNCONFIRMED -> result(StoppedRecoveryOutcome.UNCONFIRMED, "Kết quả đang chờ xác nhận, hãy kiểm tra lại trước")
             }
         } catch (failure: Throwable) {
             result(if (claimed) StoppedRecoveryOutcome.UNCONFIRMED else StoppedRecoveryOutcome.BLOCKED,
-                (if (claimed) "已派发操作结果待确认，先只读复检" else "未执行：校验、记录或连接不可用") +
+                (if (claimed) "Kết quả lệnh đã gửi đang chờ xác nhận, hãy kiểm tra lại trước" else "Chưa chạy: phần kiểm tra, bản ghi hoặc kết nối chưa sẵn sàng") +
                     " [stage=$stage error=${recoveryFailureKind(failure)}]")
         }
     }
@@ -102,6 +102,6 @@ internal object RecoveryResultCodec {
             require(fields.size == 2 || fields[2] in setOf("0", "1"))
             StoppedRecoveryResult(StoppedRecoveryOutcome.valueOf(fields[0]), fields[1],
                 commandSucceeded = fields.size == 3 && fields[2] == "1")
-        }.getOrElse { StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "服务结果不可用，先只读复检") }
+        }.getOrElse { StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "Không có kết quả từ dịch vụ, hãy kiểm tra lại trước") }
     }
 }

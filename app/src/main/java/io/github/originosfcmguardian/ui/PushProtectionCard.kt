@@ -62,27 +62,27 @@ internal fun dispatchPushProtectionToggle(state: HomeUiState, checked: Boolean,
 }
 
 internal fun pushProtectionStatus(state: HomeUiState): String = when {
-    state.automaticProtection.revocationSaveFailed -> "关闭失败，请重试"
-    state.pushActivation.storageFailed -> "开启设置暂不可用"
+    state.automaticProtection.revocationSaveFailed -> "Tắt bị lỗi, hãy thử lại"
+    state.pushActivation.storageFailed -> "Tạm thời không bật được"
     state.pushActivation.blocked && state.automaticProtection.masterEnabled && state.pushActivation.reason ==
-        io.github.originosfcmguardian.pushactivation.PushActivationReason.UNKNOWN_RESULT -> "请关闭后重新开启"
-    state.pushActivation.blocked && state.automaticProtection.masterEnabled -> "开启结果待核对"
-    state.pushActivation.pending && !state.automaticProtection.masterEnabled -> "等待保护启动"
-    !state.automaticProtection.masterEnabled -> "保护未开启"
-    state.pushProtectionBusy || state.automaticProtection.busy || state.fcmProtection.busy -> "正在处理…"
-    state.automaticProtection.waitingForReconciliation -> "等待复检"
-    state.automaticProtection.waitingForPrivilege -> "等待 Shizuku"
-    state.automaticProtection.waitingForService -> "等待保护服务"
+        io.github.originosfcmguardian.pushactivation.PushActivationReason.UNKNOWN_RESULT -> "Hãy tắt rồi bật lại"
+    state.pushActivation.blocked && state.automaticProtection.masterEnabled -> "Chờ xem kết quả bật"
+    state.pushActivation.pending && !state.automaticProtection.masterEnabled -> "Đang chờ bảo vệ khởi động"
+    !state.automaticProtection.masterEnabled -> "Chưa bật bảo vệ"
+    state.pushProtectionBusy || state.automaticProtection.busy || state.fcmProtection.busy -> "Đang xử lý…"
+    state.automaticProtection.waitingForReconciliation -> "Chờ kiểm tra lại"
+    state.automaticProtection.waitingForPrivilege -> "Đang chờ Shizuku"
+    state.automaticProtection.waitingForService -> "Đang chờ dịch vụ bảo vệ"
     state.fcmProtection.storageBlocked -> fcmProtectionIssueTitle(state.fcmProtection)
     state.fcmProtection.configured && (state.fcmProtection.requiresConfirmation ||
         state.fcmProtection.confirmationFailure != null) -> fcmProtectionIssueTitle(state.fcmProtection)
-    !state.automaticProtection.enabled -> "等待保护恢复"
-    !state.fcmProtection.configured -> if (state.pushActivation.pending) "正在开启 FCM 保护" else "FCM 保护未开启"
-    state.fcmProtection.maintenance == FcmMaintenanceState.WAITING_HOST -> "等待保护恢复"
-    state.fcmProtection.maintenance == FcmMaintenanceState.ACTIVE -> "保护已开启"
+    !state.automaticProtection.enabled -> "Đang chờ bảo vệ chạy lại"
+    !state.fcmProtection.configured -> if (state.pushActivation.pending) "Đang bật bảo vệ FCM" else "Chưa bật bảo vệ FCM"
+    state.fcmProtection.maintenance == FcmMaintenanceState.WAITING_HOST -> "Đang chờ bảo vệ chạy lại"
+    state.fcmProtection.maintenance == FcmMaintenanceState.ACTIVE -> "Đang bảo vệ"
     state.fcmProtection.maintenance == FcmMaintenanceState.RECONFIRM -> fcmProtectionIssueTitle(state.fcmProtection)
-    state.fcmProtection.maintenance == FcmMaintenanceState.WAITING_CONNECTED -> "已开启，等待 FCM 连接"
-    else -> "等待保护恢复"
+    state.fcmProtection.maintenance == FcmMaintenanceState.WAITING_CONNECTED -> "Đã bật, chờ kết nối FCM"
+    else -> "Đang chờ bảo vệ chạy lại"
 }
 
 /** Normal progress is represented by the switch and uptime; retain actionable failures only. */
@@ -113,7 +113,7 @@ internal fun PushProtectionCard(state: HomeUiState, onEnable: () -> Unit, onDisa
         }
     }
     val displayNow = maxOf(now, SystemClock.elapsedRealtime())
-    val uptime = automaticProtectionUptimeText(state.automaticProtection, displayNow) ?: "已开启时长 --:--:--"
+    val uptime = automaticProtectionUptimeText(state.automaticProtection, displayNow) ?: "Đã bật được --:--:--"
     val colors = MaterialTheme.colorScheme
     Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.24f)),
@@ -121,28 +121,28 @@ internal fun PushProtectionCard(state: HomeUiState, onEnable: () -> Unit, onDisa
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("FCM推送保护", modifier = Modifier.weight(1f).semantics { heading() }, color = colors.primary,
+                Text("Bảo vệ thông báo FCM", modifier = Modifier.weight(1f).semantics { heading() }, color = colors.primary,
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Switch(checked = pushProtectionRequested(state),
                     enabled = pushProtectionToggleEnabled(state),
                     onCheckedChange = { dispatchPushProtectionToggle(state, it, onEnable, onDisable) },
                     modifier = Modifier.semantics {
-                        contentDescription = "FCM推送保护开关"
-                        stateDescription = "总开关${if (pushProtectionRequested(state)) "已开启" else "已关闭"}，${pushProtectionStatus(state)}"
+                        contentDescription = "Công tắc bảo vệ thông báo FCM"
+                        stateDescription = "Công tắc tổng${if (pushProtectionRequested(state)) "Đã bật" else "Đã tắt"}, ${pushProtectionStatus(state)}"
                     })
             }
-            PushProtectionClockLine("已开启时长", uptime.removePrefix("已开启时长 "))
+            PushProtectionClockLine("Đã bật được", uptime.removePrefix("Đã bật được "))
             Text(if (state.automaticProtection.configurationAvailable)
-                "已选 ${state.automaticProtection.configuredIdentities.size} 个应用" else "应用列表暂不可用",
+                "Đã chọn ${state.automaticProtection.configuredIdentities.size} ứng dụng" else "Tạm thời không đọc được danh sách ứng dụng",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             val guidance = pushProtectionNotice(state)
-                ?.replace("请开启自动保护，并启动 Shizuku。", "请启动并授权 Shizuku。")
+                ?.replace("Hãy bật tự động bảo vệ và khởi động Shizuku.", "Hãy khởi động và cấp quyền Shizuku.")
             guidance?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
             if (state.stoppedRecovery.needsReconcile) {
                 TextButton(onClick = onReconcile, enabled = state.stoppedRecovery.loaded &&
                     !state.stoppedRecovery.busy && !state.stoppedRecovery.storageBlocked && !state.detecting &&
                     !state.automaticProtection.enabled && !state.automaticProtection.busy && !state.pushProtectionBusy) {
-                    Text("核对上次结果")
+                    Text("Xem kết quả lần trước")
                 }
             }
         }

@@ -45,7 +45,7 @@ class FcmInlineConnectionTest {
         val selection = selectFcmInlineConnection(manual().copy(busy = true), sample(800))
         assertTrue(selection.busy)
         assertNull(selection.observation)
-        assertEquals("⚪ 读取中…", fcmInlineStatus(selection, 1_000).text)
+        assertEquals("⚪ Đang đọc…", fcmInlineStatus(selection, 1_000).text)
     }
 
     @Test fun manualKnownResultWinsOverOlderAndEqualAutomaticSamples() {
@@ -59,7 +59,7 @@ class FcmInlineConnectionTest {
     @Test fun manualUnknownCannotFallBackToOlderAutomaticPositive() {
         val failed = GmsConnectionObservation.Unknown(7, GmsUnknown.BRIDGE_UNAVAILABLE)
         assertSame(failed, selectFcmInlineConnection(manual(failed), sample(800)).observation)
-        assertEquals("🟡 无法读取", status(manual(failed), sample(800)).text)
+        assertEquals("🟡 Không đọc được", status(manual(failed), sample(800)).text)
     }
 
     @Test fun genuinelyNewerAutomaticSampleSupersedesTheManualRead() {
@@ -77,7 +77,7 @@ class FcmInlineConnectionTest {
         assertSame(newer, selectFcmInlineConnection(state, newer).observation)
         val failure = GmsConnectionObservation.Unknown(8, GmsUnknown.TIMED_OUT)
         assertSame(failure, selectFcmInlineConnection(state, failure).observation)
-        assertEquals("🟡 无法读取", status(state, failure).text)
+        assertEquals("🟡 Không đọc được", status(state, failure).text)
     }
 
     @Test fun equalValueFailureFromANewAttemptStillSuppressesOldManualPositive() {
@@ -87,7 +87,7 @@ class FcmInlineConnectionTest {
         assertNotSame(baseline, laterFailure)
         val state = manual(baseline = baseline)
         assertSame(laterFailure, selectFcmInlineConnection(state, laterFailure).observation)
-        assertEquals("🟡 无法读取", status(state, laterFailure).text)
+        assertEquals("🟡 Không đọc được", status(state, laterFailure).text)
     }
 
     @Test fun unchangedAutomaticFailureAtCompletionDoesNotMaskManualSuccess() {
@@ -126,7 +126,7 @@ class FcmInlineConnectionTest {
     @Test fun uncompletedManualAttemptAndStaleSamplesNeverShowOlderPositive() {
         val selection = selectFcmInlineConnection(manual(observation = null, completed = null), sample(800))
         assertNull(selection.observation)
-        assertEquals("⚪ 尚未读取", fcmInlineStatus(selection, 1_000).text)
+        assertEquals("⚪ Chưa đọc", fcmInlineStatus(selection, 1_000).text)
         assertTrue(status(manual(), sample(800), now = 30_901).text.startsWith("⚪ 状态已过期"))
         val automaticOnly = selectFcmInlineConnection(GmsConnectionUiState(), sample(900))
         assertTrue(fcmInlineStatus(automaticOnly, 30_901).text.startsWith("⚪ 状态已过期"))

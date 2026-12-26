@@ -14,25 +14,25 @@ class GmsAutoHeartbeatPresentationTest {
         assertTrue(gmsAutoHeartbeatScopeText(GmsAutoHeartbeatUiState(consentVersion = 1)).contains("不允许冷进程"))
         val text = gmsAutoHeartbeatScopeText(GmsAutoHeartbeatUiState(consentVersion = 3))
         assertTrue(text.contains("手机重启后")); assertTrue(text.contains("Shizuku 就绪"))
-        assertTrue(text.contains("重新等待至少15分钟")); assertFalse(text.contains("已保护"))
+        assertTrue(text.contains("重新等待至少15分钟")); assertFalse(text.contains("Đang được bảo vệ"))
     }
     @Test fun savedPreferenceIsNotRunningAuthority() {
-        assertEquals("偏好已保存 · 心跳已暂停", gmsAutoHeartbeatHeadline(
+        assertEquals("Đã lưu lựa chọn · heartbeat đang tạm dừng", gmsAutoHeartbeatHeadline(
             GmsAutoHeartbeatUiState(configured = true, requiresConfirmation = true)))
-        assertEquals("低频心跳未开启", gmsAutoHeartbeatHeadline(GmsAutoHeartbeatUiState()))
+        assertEquals("Chưa bật heartbeat định kỳ", gmsAutoHeartbeatHeadline(GmsAutoHeartbeatUiState()))
     }
     @Test fun pendingStopCannotShowActiveOrSuccessfulProtection() {
-        assertEquals("正在核对心跳会话", gmsAutoHeartbeatHeadline(GmsAutoHeartbeatUiState(
+        assertEquals("Đang kiểm tra phiên heartbeat", gmsAutoHeartbeatHeadline(GmsAutoHeartbeatUiState(
             configured = true, active = true, stopPending = true, lastStatus = GmsHeartbeatStatus.REQUESTED)))
     }
     @Test fun activeSessionIsNotConnectionOrDeliveryVerdict() {
-        assertEquals("会话已开启 · 最短 15 分钟", gmsAutoHeartbeatHeadline(
+        assertEquals("Đã bật phiên · tối thiểu 15 phút", gmsAutoHeartbeatHeadline(
             GmsAutoHeartbeatUiState(configured = true, active = true)))
     }
     @Test fun cleanResumeConsentDoesNotClaimAnActiveSession() {
-        assertEquals("心跳已暂停 · 等待服务恢复", gmsAutoHeartbeatHeadline(
+        assertEquals("Đã tạm dừng heartbeat · chờ dịch vụ chạy lại", gmsAutoHeartbeatHeadline(
             GmsAutoHeartbeatUiState(configured = true, resumeAuthorized = true)))
-        assertEquals("偏好已保存 · 心跳已暂停", gmsAutoHeartbeatHeadline(
+        assertEquals("Đã lưu lựa chọn · heartbeat đang tạm dừng", gmsAutoHeartbeatHeadline(
             GmsAutoHeartbeatUiState(configured = true, resumeAuthorized = true, requiresConfirmation = true)))
     }
 }

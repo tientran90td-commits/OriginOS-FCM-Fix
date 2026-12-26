@@ -35,14 +35,14 @@ class StoppedRecoveryControlsTest {
             StoppedRecoveryConfirmation({ confirmed++ }, { dismissed++ })
         } }
         compose.runOnIdle { assertEquals(0, confirmed) }
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Hủy").performClick()
         compose.runOnIdle { assertEquals(0, confirmed); assertEquals(1, dismissed) }
     }
 
     @Test fun explicitConfirmationIsRequired() {
         var confirmed = 0
         compose.setContent { MaterialTheme { StoppedRecoveryConfirmation({ confirmed++ }, {}) } }
-        compose.onNodeWithText("确认恢复").performClick()
+        compose.onNodeWithText("Khôi phục").performClick()
         compose.runOnIdle { assertEquals(1, confirmed) }
     }
 
@@ -51,8 +51,8 @@ class StoppedRecoveryControlsTest {
         compose.setContent { MaterialTheme {
             StoppedRecoveryReceipt(StoppedRecoveryUiState(loaded = true, needsReconcile = true)) { reads++ }
         } }
-        compose.onNodeWithText("恢复接收").assertDoesNotExist()
-        compose.onNodeWithText("核对上次结果").performClick()
+        compose.onNodeWithText("Khôi phục nhận tin").assertDoesNotExist()
+        compose.onNodeWithText("Xem kết quả lần trước").performClick()
         compose.runOnIdle { assertEquals(1, reads) }
     }
 
@@ -62,7 +62,7 @@ class StoppedRecoveryControlsTest {
                 error("Unexpected callback")
             }
         } }
-        compose.onNodeWithText("核对中…").assertIsNotEnabled()
+        compose.onNodeWithText("Đang kiểm tra…").assertIsNotEnabled()
     }
 
     @Test fun recheckingReceiptTargetDisablesReconciliation() {
@@ -70,7 +70,7 @@ class StoppedRecoveryControlsTest {
             StoppedRecoveryReceipt(StoppedRecoveryUiState(loaded = true, needsReconcile = true),
                 target, reconcileBusy = true) { error("Read session reentered") }
         } }
-        compose.onNodeWithText("核对上次结果").assertIsNotEnabled()
+        compose.onNodeWithText("Xem kết quả lần trước").assertIsNotEnabled()
     }
 
     @Test fun recoveryShowsDisabledProgressThenTransientCompletionAndKeepsReceipt() {
@@ -84,18 +84,18 @@ class StoppedRecoveryControlsTest {
             }
             StoppedRecoveryReceipt(state.value, currentTarget.value) {}
         } } }
-        compose.onNodeWithText("正在恢复…").assertIsNotEnabled()
+        compose.onNodeWithText("Đang khôi phục…").assertIsNotEnabled()
         compose.runOnIdle {
             currentTarget.value = target.copy(stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.NOT_STOPPED, 20))
             state.value = running.copy(busy = false, phase = StoppedRecoveryPhase.SUCCESS,
                 receiptOutcome = StoppedRecoveryOutcome.FLAG_CLEARED, showSuccessButton = true)
         }
-        compose.onNodeWithText("恢复完成").assertIsNotEnabled()
-        compose.onNodeWithText("操作成功：已解除停止限制").assertExists()
+        compose.onNodeWithText("Khôi phục xong").assertIsNotEnabled()
+        compose.onNodeWithText("Thành công: đã gỡ trạng thái buộc dừng").assertExists()
         compose.runOnIdle { state.value = state.value.copy(showSuccessButton = false) }
-        compose.onNodeWithText("恢复完成").assertDoesNotExist()
-        compose.onNodeWithText("恢复接收").assertDoesNotExist()
-        compose.onNodeWithText("操作成功：已解除停止限制").assertExists()
+        compose.onNodeWithText("Khôi phục xong").assertDoesNotExist()
+        compose.onNodeWithText("Khôi phục nhận tin").assertDoesNotExist()
+        compose.onNodeWithText("Thành công: đã gỡ trạng thái buộc dừng").assertExists()
     }
 
     @Test fun recheckingOneTargetLeavesOtherTargetEnabled() {
@@ -109,8 +109,8 @@ class StoppedRecoveryControlsTest {
                 onCheck = { otherChecks++ }, onSettings = {}, onRemove = {},
                 onRequestRecovery = {}, onReconcile = {})
         } } }
-        compose.onNodeWithText("复检中…").assertIsNotEnabled()
-        compose.onNodeWithText("复检").assertIsEnabled().performClick()
+        compose.onNodeWithText("Đang kiểm tra…").assertIsNotEnabled()
+        compose.onNodeWithText("kiểm tra lại").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, otherChecks) }
     }
 
@@ -121,8 +121,8 @@ class StoppedRecoveryControlsTest {
                 receiptOutcome = StoppedRecoveryOutcome.UNCONFIRMED),
                 target.copy(stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.NOT_STOPPED, 20))) {}
         } } }
-        compose.onNodeWithText("操作成功：已解除停止限制").assertDoesNotExist()
-        compose.onNodeWithText("结果未确认：请复检或核对上次结果").assertExists()
-        compose.onNodeWithText("核对上次结果").assertIsEnabled()
+        compose.onNodeWithText("Thành công: đã gỡ trạng thái buộc dừng").assertDoesNotExist()
+        compose.onNodeWithText("Chưa rõ kết quả: hãy kiểm tra lại hoặc xem kết quả lần trước").assertExists()
+        compose.onNodeWithText("Xem kết quả lần trước").assertIsEnabled()
     }
 }

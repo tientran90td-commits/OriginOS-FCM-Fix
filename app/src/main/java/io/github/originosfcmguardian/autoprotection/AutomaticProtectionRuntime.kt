@@ -35,7 +35,7 @@ data class AutomaticProtectionTargetState(
     val enabled: Boolean = false,
     val busy: Boolean = false,
     val waitingForPrivilege: Boolean = false,
-    val detail: String = "自动保护未开启",
+    val detail: String = "Chưa bật tự động bảo vệ",
     val lastCheckedAtMillis: Long? = null,
     val lastOutcome: String? = null,
     val configuredSelection: Boolean = savedAuthorization,
@@ -45,7 +45,7 @@ data class AutomaticProtectionTargetState(
 data class AutomaticProtectionState(
     val enabled: Boolean = false,
     val busy: Boolean = false,
-    val detail: String = "自动保护未开启",
+    val detail: String = "Chưa bật tự động bảo vệ",
     val lastCheckedAtMillis: Long? = null,
     val lastOutcome: String? = null,
     val savedAuthorization: Boolean = false,
@@ -78,7 +78,7 @@ internal fun configuredAutomaticProtectionState(previous: AutomaticProtectionSta
         (prior ?: AutomaticProtectionTargetState(consent.identity)).copy(configuredSelection = true,
             savedAuthorization = consent in snapshot.runnableConsents(), needsReconfirmation = invalid,
             enabled = false, busy = false, waitingForPrivilege = false,
-            detail = if (invalid) "应用身份已失效；请关闭此选择后重新确认当前安装" else detail)
+            detail = if (invalid) "Nhận dạng ứng dụng không còn hợp lệ; hãy bỏ chọn rồi xác nhận lại bản đang cài" else detail)
     }, detail = detail)
 
 internal fun masterOffAutomaticProtectionState(previous: AutomaticProtectionState, detail: String): AutomaticProtectionState =
@@ -93,7 +93,7 @@ internal fun configuredAutomaticProtectionReadState(previous: AutomaticProtectio
     result: Result<ProtectionAuthoritySnapshot?>, detail: String): AutomaticProtectionState = result.fold(
     onSuccess = { configuredAutomaticProtectionState(previous, it, detail) },
     onFailure = { masterOffAutomaticProtectionState(previous,
-        "应用选择记录暂不可用；保留上次已知选择，当前未执行保护").copy(configurationAvailable = false) })
+        "Tạm thời không đọc được bản ghi ứng dụng đã chọn; giữ lựa chọn gần nhất, hiện chưa bảo vệ").copy(configurationAvailable = false) })
 
 /** Target evidence belongs to that identity; general status changes never redistribute it. */
 internal fun updateAutomaticProtectionState(previous: AutomaticProtectionState, detail: String,
@@ -285,11 +285,11 @@ object AutomaticProtectionRuntime {
             if (migrationPrepared || pendingStart != null || mutable.value.busy || mutable.value.revocationSaveFailed) return false
             if (!validRuntimeFingerprint(Build.FINGERPRINT) ||
                 android.os.Process.myUid() / 100_000 != 0) {
-                mutable.value = mutable.value.copy(detail = "未添加该应用：当前系统版本或用户不受支持")
+                mutable.value = mutable.value.copy(detail = "Chưa thêm ứng dụng: phiên bản hệ thống hoặc người dùng hiện tại không được hỗ trợ")
                 return false
             }
             if (runCatching { ensureChannel(app) }.isFailure) {
-                mutable.value = mutable.value.copy(detail = "未添加该应用：无法建立前台服务通知渠道")
+                mutable.value = mutable.value.copy(detail = "Chưa thêm ứng dụng: không tạo được kênh thông báo cho dịch vụ nền")
                 return false
             }
             val request = UUID.randomUUID().toString()
@@ -298,7 +298,7 @@ object AutomaticProtectionRuntime {
             val startingRevision = ++revision
             // Keep the old owner and its presentation intact until the new target passes reads.
             mutable.value = mutable.value.copy(detail = if (grant != null)
-                "正在核对新增应用，已有授权保持不变" else "正在核对应用保护条件")
+                "Đang kiểm tra ứng dụng mới thêm, quyền đã cấp trước đó không đổi" else "Đang kiểm tra điều kiện bảo vệ ứng dụng")
             val admission = ProtectionStartAdmission()
             authorityExecutor.execute {
                 fun current() = synchronized(this) { pendingStart == request && revision == startingRevision }
@@ -312,10 +312,10 @@ object AutomaticProtectionRuntime {
                     val selectedTargets = TargetSelectionStore(app).load()
                     val pending = AndroidRecoveryJournal.open(app).load().latest?.requiresReconcile == true
                     when {
-                        pending -> "未添加该应用：已有恢复结果等待只读复检，原授权已保留"
-                        !ProtectionStartupProbe.privilegeEvidence().shellReady -> "未添加该应用：Shizuku 尚未就绪，原授权已保留"
+                        pending -> "Chưa thêm ứng dụng: còn một kết quả khôi phục đang chờ kiểm tra lại, quyền cũ vẫn được giữ"
+                        !ProtectionStartupProbe.privilegeEvidence().shellReady -> "Chưa thêm ứng dụng: Shizuku chưa sẵn sàng, quyền cũ vẫn được giữ"
                         selected !in selectedTargets ->
-                            "未添加该应用：应用已变化或不再符合恢复条件，其他应用保护不变"
+                            "Chưa thêm ứng dụng: ứng dụng đã thay đổi hoặc không còn đủ điều kiện khôi phục, các ứng dụng khác vẫn được bảo vệ như cũ"
                         else -> {
                             val packageProbe = TargetPackageProbe(app)
                             val packageRead = StartupTargetReader.read(listOf(StartupPackageInput(selected, true))) { input ->
@@ -323,10 +323,10 @@ object AutomaticProtectionRuntime {
                                     packageProbe.isRecoveryCandidate(input.identity))
                             }
                             when (packageRead) {
-                                is StartupTargetReadResult.Unavailable -> "未添加该应用：身份读取暂时超时或繁忙，请重试；原授权已保留"
+                                is StartupTargetReadResult.Unavailable -> "Chưa thêm ứng dụng: đọc nhận dạng bị quá giờ hoặc đang bận, hãy thử lại; quyền cũ vẫn được giữ"
                                 is StartupTargetReadResult.Complete -> if (packageRead.values.single().let {
                                         it.identity == selected && it.qualified }) null
-                                    else "未添加该应用：应用已变化或不再符合恢复条件，其他应用保护不变"
+                                    else "Chưa thêm ứng dụng: ứng dụng đã thay đổi hoặc không còn đủ điều kiện khôi phục, các ứng dụng khác vẫn được bảo vệ như cũ"
                             }
                         }
                     }
@@ -336,7 +336,7 @@ object AutomaticProtectionRuntime {
                     val accepted = synchronized(this) {
                         if (!current()) false else if (mutable.value.busy || mutable.value.waitingForReconciliation) {
                             pendingStart = null
-                            mutable.value = mutable.value.copy(detail = "未添加该应用：已有恢复正在处理，原授权已保留")
+                            mutable.value = mutable.value.copy(detail = "Chưa thêm ứng dụng: đang có một lần khôi phục khác, quyền cũ vẫn được giữ")
                             false
                         } else {
                             val priorSession = grant
@@ -346,7 +346,7 @@ object AutomaticProtectionRuntime {
                             grant = null
                             cancel = priorSession?.cancel
                             mutable.value = mutable.value.copy(enabled = false, busy = true, coreSessionStartedAtElapsedMillis = null,
-                                detail = "正在保存应用选择")
+                                detail = "Đang lưu ứng dụng đã chọn")
                             true
                         }
                     }
@@ -362,7 +362,7 @@ object AutomaticProtectionRuntime {
                         if (!current()) null else {
                             pendingStart = null
                             mutable.value = configuredAutomaticProtectionState(mutable.value, snapshot,
-                                if (leases.isEmpty()) "应用选择已保存；请在首页开启自动保护总开关" else "应用选择已保存，正在核对运行条件").copy(busy = leases.isNotEmpty())
+                                if (leases.isEmpty()) "Đã lưu ứng dụng đã chọn; hãy bật công tắc tổng ở trang chủ" else "Đã lưu ứng dụng đã chọn, đang kiểm tra điều kiện chạy").copy(busy = leases.isNotEmpty())
                             if (leases.isEmpty()) null else AutomaticProtectionGrant(request, leases, authority).also {
                                 check(gate.reserve(it.id))
                                 grant = it
@@ -419,8 +419,8 @@ object AutomaticProtectionRuntime {
                             restoreBlocked = true
                             pendingStart = null
                             mutable.value = masterOffAutomaticProtectionState(mutable.value,
-                                detail = if (retired) "开启前核对或保存失败；全部自动保护已暂停，请逐项重新确认"
-                                else "开启前核对或保存失败；全部自动保护已暂停，但暂停状态未能保存，请检查存储后重试关闭").copy(revocationSaveFailed = !retired)
+                                detail = if (retired) "Kiểm tra hoặc lưu trước khi bật bị lỗi; đã tạm dừng toàn bộ tự động bảo vệ, hãy xác nhận lại từng ứng dụng"
+                                else "Kiểm tra hoặc lưu trước khi bật bị lỗi; đã tạm dừng toàn bộ tự động bảo vệ nhưng chưa lưu được trạng thái tạm dừng, hãy kiểm tra bộ nhớ rồi tắt lại").copy(revocationSaveFailed = !retired)
                         }
                     }
                     retireServiceWhenIdle(startingRevision)
@@ -447,12 +447,12 @@ object AutomaticProtectionRuntime {
                 .putExtra(AutomaticProtectionService.EXTRA_SESSION, next.id))
         } catch (failure: RuntimeException) {
             ProtectionLifecycleDiagnostics.recordFailure(ProtectionLifecycleEventKind.RESTORE_LAUNCH_FAILED, failure)
-            pause(next.id, "保护不可用：系统未允许前台服务启动，请在应用内重新确认")
+            pause(next.id, "Không thể bảo vệ: hệ thống không cho dịch vụ nền khởi động, hãy xác nhận lại trong ứng dụng")
             return
         }
         Handler(Looper.getMainLooper()).postDelayed({
             val waiting = synchronized(this) { grant?.takeIf { it.id == next.id && it.cancel == null } }
-            if (waiting != null) pause(next.id, "保护不可用：前台服务未就绪，请重新确认")
+            if (waiting != null) pause(next.id, "Không thể bảo vệ: dịch vụ nền chưa sẵn sàng, hãy xác nhận lại")
         }, 6_000)
     }
 
@@ -474,7 +474,7 @@ object AutomaticProtectionRuntime {
             grant = null
             previous?.cancel?.invoke()
             mutable.value = mutable.value.copy(enabled = false, busy = true, coreSessionStartedAtElapsedMillis = null,
-                detail = "正在核对总开关开启条件")
+                detail = "Đang kiểm tra điều kiện bật công tắc tổng")
             authorityExecutor.execute {
                 fun current() = synchronized(this) { revision == operationRevision && pendingStart == request }
                 var precommitSnapshot: ProtectionAuthoritySnapshot? = null
@@ -527,8 +527,8 @@ object AutomaticProtectionRuntime {
                         restoreBlocked = false
                         mutable.value = configuredAutomaticProtectionState(mutable.value, snapshot,
                             if (probe.leases.isEmpty()) {
-                                if (snapshot?.consents().isNullOrEmpty()) "自动保护总开关已开启；请在应用页选择应用"
-                                else "总开关已开启；保留的应用选择需重新确认，当前没有可运行应用"
+                                if (snapshot?.consents().isNullOrEmpty()) "Đã bật công tắc tổng; hãy chọn ứng dụng ở trang Ứng dụng"
+                                else "Đã bật công tắc tổng; cần xác nhận lại các ứng dụng đã chọn, hiện chưa có ứng dụng nào chạy được"
                             }
                             else probe.status.description()).copy(busy = probe.leases.isNotEmpty())
                         if (probe.leases.isNotEmpty()) {
@@ -540,14 +540,14 @@ object AutomaticProtectionRuntime {
                         // Precommit only: retain exact durable mode/choices without enable or suspend.
                         // The prior live owner was already retired; this is never executing protection.
                         mutable.value = configuredAutomaticProtectionState(mutable.value, precommitSnapshot,
-                            "总开关开启核验未完成：应用身份读取暂时超时或繁忙，请重试；原保存状态与应用选择保留，当前未执行保护").copy(
+                            "Chưa kiểm tra xong việc bật công tắc tổng: đọc nhận dạng ứng dụng bị quá giờ hoặc đang bận, hãy thử lại; trạng thái và ứng dụng đã chọn vẫn được giữ, hiện chưa bảo vệ").copy(
                                 enabled = false, busy = false, waitingForPrivilege = false, waitingForReconciliation = false)
                     } else {
                         restoreBlocked = true
                         mutable.value = masterOffAutomaticProtectionState(
                             if (failedSnapshot != null) configuredAutomaticProtectionReadState(mutable.value,
-                                failedSnapshot, "应用选择保留") else mutable.value,
-                            "未开启自动保护：安装身份、系统、停止历史或存储条件无法确认；应用选择保留").copy(busy = false,
+                                failedSnapshot, "Vẫn giữ các ứng dụng đã chọn") else mutable.value,
+                            "Chưa bật tự động bảo vệ: chưa xác định được nhận dạng bản cài, hệ thống, lịch sử buộc dừng hoặc bộ nhớ; vẫn giữ các ứng dụng đã chọn").copy(busy = false,
                                 revocationSaveFailed = failedSnapshot?.isFailure == true)
                     }
                 }
@@ -602,7 +602,7 @@ object AutomaticProtectionRuntime {
             grant = null
             val stoppedRevision = ++revision
             mutable.value = masterOffAutomaticProtectionState(mutable.value,
-                "自动保护已关闭，应用选择保留；正在保存关闭状态；已派发操作可能完成")
+                "Đã tắt tự động bảo vệ, vẫn giữ các ứng dụng đã chọn; đang lưu trạng thái tắt; thao tác đã gửi đi có thể vẫn hoàn tất")
             // Also revoke when the previous process left a saved grant but no live session exists.
             authorityExecutor.execute {
                 val result = runCatching {
@@ -613,8 +613,8 @@ object AutomaticProtectionRuntime {
                 val success = result.isSuccess
                 synchronized(this) {
                     if (revision == stoppedRevision) mutable.value = configuredAutomaticProtectionState(mutable.value,
-                        result.getOrNull(), if (success) "自动保护已关闭，关闭状态已保存；应用选择保留；已派发操作可能完成"
-                        else "本次保护已停止，但关闭状态未能保存；请检查存储后重试").let {
+                        result.getOrNull(), if (success) "Đã tắt tự động bảo vệ và lưu trạng thái tắt; vẫn giữ các ứng dụng đã chọn; thao tác đã gửi đi có thể vẫn hoàn tất"
+                        else "Đã dừng bảo vệ lần này nhưng chưa lưu được trạng thái tắt; hãy kiểm tra bộ nhớ rồi thử lại").let {
                             if (success) it.copy(revocationSaveFailed = false) else mutable.value.copy(revocationSaveFailed = true, detail = it.detail)
                         }
                 }
@@ -657,14 +657,14 @@ object AutomaticProtectionRuntime {
                     if (revision != observedRevision || grant != null || pendingStart != null) return@synchronized
                     if (saved.isFailure) restoreBlocked = true
                     val detail = when {
-                            desired.isFailure -> "保护不可用：已保存授权记录无法读取"
+                            desired.isFailure -> "Không thể bảo vệ: không đọc được bản ghi quyền đã lưu"
                             mutable.value.revocationSaveFailed -> mutable.value.detail
-                            desired.getOrNull()?.isNotEmpty() == true -> "开机恢复授权已保存，正在核对运行条件"
-                            saved.getOrNull()?.mode == ProtectionConsentMode.USER_PAUSED -> "自动保护总开关已关闭；应用选择保留"
-                            saved.getOrNull()?.mode == ProtectionConsentMode.SUSPENDED -> "自动保护已暂停；应用选择保留，请检查后开启总开关"
+                            desired.getOrNull()?.isNotEmpty() == true -> "Đã lưu quyền tự chạy lại sau khi mở máy, đang kiểm tra điều kiện chạy"
+                            saved.getOrNull()?.mode == ProtectionConsentMode.USER_PAUSED -> "Công tắc tổng đã tắt; vẫn giữ các ứng dụng đã chọn"
+                            saved.getOrNull()?.mode == ProtectionConsentMode.SUSPENDED -> "Đã tạm dừng tự động bảo vệ; vẫn giữ các ứng dụng đã chọn, hãy kiểm tra rồi bật công tắc tổng"
                             saved.getOrNull()?.mode == ProtectionConsentMode.ACTIVE && saved.getOrNull()?.consents()?.isNotEmpty() == true ->
-                                "总开关已开启；保留的应用选择需重新确认，当前没有可运行应用"
-                            saved.getOrNull()?.mode == ProtectionConsentMode.ACTIVE -> "总开关已开启；尚未选择保护应用"
+                                "Đã bật công tắc tổng; cần xác nhận lại các ứng dụng đã chọn, hiện chưa có ứng dụng nào chạy được"
+                            saved.getOrNull()?.mode == ProtectionConsentMode.ACTIVE -> "Đã bật công tắc tổng; chưa chọn ứng dụng nào để bảo vệ"
                             else -> mutable.value.detail
                         }
                     val projected = configuredAutomaticProtectionReadState(mutable.value, saved, detail)
@@ -712,7 +712,7 @@ object AutomaticProtectionRuntime {
                             if (revision == launchRevision) mutable.value = mutable.value.copy(enabled = false,
                                 coreSessionStartedAtElapsedMillis = null,
                                 busy = false, savedAuthorization = true, waitingForPrivilege = false, waitingForReconciliation = false,
-                                detail = "系统未允许启动恢复，请打开 Guardian 后重试")
+                                detail = "Hệ thống không cho tự khôi phục lúc khởi động, hãy mở Guardian rồi thử lại")
                         }
                     } finally { finished() }
                 }
@@ -730,7 +730,7 @@ object AutomaticProtectionRuntime {
             val restoringRevision = ++revision
             mutable.value = mutable.value.copy(enabled = false, busy = true, waitingForPrivilege = false, waitingForReconciliation = false,
                 coreSessionStartedAtElapsedMillis = null,
-                detail = "正在核对开机恢复授权与停止记录")
+                detail = "Đang kiểm tra quyền tự chạy lại sau khi mở máy và bản ghi buộc dừng")
             authorityExecutor.execute {
                 var next: AutomaticProtectionGrant? = null
                 fun current() = synchronized(this) {
@@ -778,7 +778,7 @@ object AutomaticProtectionRuntime {
                             if (revision == restoringRevision && pendingStart == id) {
                                 pendingStart = null
                                 mutable.value = configuredAutomaticProtectionState(mutable.value, snapshot,
-                                    probe.status.description() + if (!saved) "；暂停状态未保存，请重试关闭" else "").copy(
+                                    probe.status.description() + if (!saved) "; chưa lưu được trạng thái tạm dừng, hãy tắt lại" else "").copy(
                                         enabled = false, busy = false, waitingForPrivilege = false, waitingForReconciliation = false,
                                         revocationSaveFailed = !saved)
                                 if (suspend) restoreBlocked = true
@@ -795,7 +795,7 @@ object AutomaticProtectionRuntime {
                             pendingStart = null
                             restoreBlocked = true
                             mutable.value = masterOffAutomaticProtectionState(mutable.value,
-                                "启动恢复无法确认，未执行保护；应用选择保留，请检查后重新开启").copy(revocationSaveFailed = !saved)
+                                "Chưa xác nhận được việc khôi phục lúc khởi động, chưa bảo vệ; vẫn giữ các ứng dụng đã chọn, hãy kiểm tra rồi bật lại").copy(revocationSaveFailed = !saved)
                         }
                     }
                 } finally {
@@ -823,8 +823,8 @@ object AutomaticProtectionRuntime {
             if (current != null || pendingMatches) {
                 mutable.value = mutable.value.copy(enabled = false, busy = false, waitingForPrivilege = false, waitingForReconciliation = false,
                     coreSessionStartedAtElapsedMillis = null,
-                    targets = mutable.value.targets.map { it.copy(enabled = false, busy = false, waitingForPrivilege = false, detail = "已保存授权等待系统恢复，尚未执行保护") },
-                    detail = "服务已结束，已保存授权等待系统恢复；尚未执行保护")
+                    targets = mutable.value.targets.map { it.copy(enabled = false, busy = false, waitingForPrivilege = false, detail = "Đã lưu quyền, chờ hệ thống khôi phục, chưa bảo vệ") },
+                    detail = "Dịch vụ đã kết thúc, quyền đã lưu đang chờ hệ thống khôi phục; chưa bảo vệ")
             }
             current?.cancel
         }
@@ -835,8 +835,8 @@ object AutomaticProtectionRuntime {
         if (!authorized(current)) return
         current.writes.block()
         mutable.value = mutable.value.copy(enabled = false, busy = false, savedAuthorization = true,
-            targets = mutable.value.targets.map { it.copy(enabled = false, busy = false, waitingForPrivilege = true, detail = "等待 Shizuku，当前未执行保护") },
-            waitingForPrivilege = true, waitingForReconciliation = false, detail = "等待 Shizuku 启动并授权，当前未执行保护")
+            targets = mutable.value.targets.map { it.copy(enabled = false, busy = false, waitingForPrivilege = true, detail = "Đang chờ Shizuku, hiện chưa bảo vệ") },
+            waitingForPrivilege = true, waitingForReconciliation = false, detail = "Đang chờ Shizuku khởi động và cấp quyền, hiện chưa bảo vệ")
     }
 
     @Synchronized internal fun blockWrites(current: AutomaticProtectionGrant) {
@@ -917,7 +917,7 @@ object AutomaticProtectionRuntime {
 
     internal fun checkRecoveryAuthorization(current: AutomaticProtectionGrant, lease: TargetConsentLease): AutomaticCheckDecision =
         if (!authorized(current) || lease !in current.leases || current.writes.ticket() == null)
-            AutomaticCheckDecision.Pause("自动恢复写入尚未就绪")
+            AutomaticCheckDecision.Pause("Chức năng tự động khôi phục chưa sẵn sàng")
         else current.store.checkRecoveryAuthorization(lease)
 
     /** Presentation only; notification visibility does not authorize or revoke automatic recovery. */
@@ -945,8 +945,8 @@ object AutomaticProtectionRuntime {
 
     private fun ensureChannel(context: Context) {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "应用自动保护", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "显式开启的停止标记检测与恢复；可随时停止"
+            NotificationChannel(CHANNEL_ID, "Tự động bảo vệ ứng dụng", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Phát hiện trạng thái buộc dừng và khôi phục do bạn bật; có thể dừng bất cứ lúc nào"
                 setShowBadge(false)
                 setSound(null, null)
                 enableVibration(false)
@@ -992,7 +992,7 @@ object AutomaticProtectionRuntime {
     }
 
     internal fun pause(id: String, detail: String, outcome: String? = null) {
-        val pausedDetail = "全部自动保护已暂停：$detail"
+        val pausedDetail = "Đã tạm dừng toàn bộ tự động bảo vệ: $detail"
         val cancel = synchronized(this) {
             if (migrationPrepared) return
             val current = grant?.takeIf { it.id == id } ?: return
@@ -1012,7 +1012,7 @@ object AutomaticProtectionRuntime {
                     ProtectionSuspensionReason.SERVICE_UNAVAILABLE) }.getOrDefault(false)
                 synchronized(this) {
                     if (!saved && revision == pausedRevision) mutable.value = mutable.value.copy(
-                        revocationSaveFailed = true, detail = "$pausedDetail；暂停状态未能保存，请重试关闭")
+                        revocationSaveFailed = true, detail = "$pausedDetail; chưa lưu được trạng thái tạm dừng, hãy tắt lại")
                 }
                 retireServiceWhenIdle(pausedRevision)
             }
@@ -1026,7 +1026,7 @@ object AutomaticProtectionRuntime {
         val interrupted = synchronized(this) {
             val current = grant?.takeIf { it.id == id } ?: return
             mutable.value = interruptAutomaticProtectionGrant(current, gate, mutable.value,
-                "保护服务意外中断，开启意图与应用选择已保留；等待下次启动事件完整核验，当前未执行保护")
+                "Dịch vụ bảo vệ bị ngắt bất ngờ, vẫn giữ trạng thái bật và ứng dụng đã chọn; chờ lần khởi động sau để kiểm tra đầy đủ, hiện chưa bảo vệ")
             grant = null
             ++revision to current.cancel
         }
@@ -1076,7 +1076,7 @@ object AutomaticProtectionRuntime {
             mutable.value = mutable.value.copy(enabled = false, busy = true, waitingForReconciliation = false,
                 coreSessionStartedAtElapsedMillis = null,
                 targets = mutable.value.targets.map { it.copy(enabled = false, busy = false) },
-                detail = if (expected == null) "正在保存该应用的关闭状态" else "正在隔离已确认失效的应用，保留其他授权")
+                detail = if (expected == null) "Đang lưu trạng thái tắt của ứng dụng này" else "Đang tách riêng ứng dụng không còn hợp lệ, giữ quyền của các ứng dụng khác")
             authorityExecutor.execute {
                 val result = runCatching {
                     val authority = authorityStore(app)
@@ -1091,11 +1091,11 @@ object AutomaticProtectionRuntime {
                         restoreBlocked = result.isFailure || snapshot.isFailure || result.getOrNull().isNullOrEmpty()
                         val leases = result.getOrNull().orEmpty()
                         val detail = if (result.isSuccess) {
-                                if (expected == null) "该应用授权已撤销；其他应用仍保留原授权"
-                                else if (leases.isEmpty()) "已保留失效应用选择；请取消后重新确认，当前没有可运行应用"
-                                else "已确认失效的应用已停用；其他应用仍保留原授权"
+                                if (expected == null) "Đã thu hồi quyền của ứng dụng này; các ứng dụng khác vẫn giữ quyền cũ"
+                                else if (leases.isEmpty()) "Vẫn giữ lựa chọn không còn hợp lệ; hãy bỏ chọn rồi xác nhận lại, hiện chưa có ứng dụng nào chạy được"
+                                else "Đã tắt ứng dụng không còn hợp lệ; các ứng dụng khác vẫn giữ quyền cũ"
                             }
-                                else "关闭状态未能保存，保护已停止，请重试关闭"
+                                else "Chưa lưu được trạng thái tắt, bảo vệ đã dừng, hãy tắt lại"
                         val projected = configuredAutomaticProtectionReadState(mutable.value, snapshot, detail)
                         mutable.value = if (result.isFailure) masterOffAutomaticProtectionState(projected,
                             if (snapshot.isFailure) projected.detail else detail).copy(revocationSaveFailed = true)

@@ -16,67 +16,67 @@ internal fun fcmProtectionObservationText(state: FcmProtectionUiState, now: Long
     return fcmConnectionStatus(state.latestObservation, now).text
 }
 internal fun fcmProtectionHeadline(state: FcmProtectionUiState) = when {
-    state.storageBlocked -> "记录异常 · 已暂停"
-    state.busy -> "处理中…"
+    state.storageBlocked -> "Bản ghi bất thường · đã tạm dừng"
+    state.busy -> "Đang xử lý…"
     state.configured && (state.requiresConfirmation || state.maintenance == FcmMaintenanceState.RECONFIRM ||
         state.confirmationFailure != null) -> fcmProtectionIssueTitle(state)
-    !state.configured -> "尚未开启"
-    state.maintenance == FcmMaintenanceState.ACTIVE -> "已开启"
-    state.maintenance == FcmMaintenanceState.WAITING_HOST || state.maintenance == FcmMaintenanceState.STOP_PENDING -> "等待启动"
-    else -> "等待连接"
+    !state.configured -> "Chưa bật"
+    state.maintenance == FcmMaintenanceState.ACTIVE -> "Đã bật"
+    state.maintenance == FcmMaintenanceState.WAITING_HOST || state.maintenance == FcmMaintenanceState.STOP_PENDING -> "Đang chờ khởi động"
+    else -> "Đang chờ kết nối"
 }
 @Composable internal fun FcmProtectionControls(state: FcmProtectionUiState, hostReady: Boolean,
     onEnable: () -> Unit, onDisable: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("FCM 保护", style = MaterialTheme.typography.titleSmall)
+            Text("Bảo vệ FCM", style = MaterialTheme.typography.titleSmall)
             Text(fcmProtectionHeadline(state), style = MaterialTheme.typography.bodySmall)
         }
         Switch(checked = state.configured,
             onCheckedChange = { if (it) onEnable() else onDisable() },
             enabled = state.configured || hostReady && !state.busy && !state.storageBlocked,
-            modifier = Modifier.semantics { contentDescription = "FCM 保护开关" })
+            modifier = Modifier.semantics { contentDescription = "Công tắc bảo vệ FCM" })
     }
     val guidance = fcmProtectionGuidance(state)
     if (guidance.isNotEmpty()) Text(guidance, style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 internal fun fcmProtectionIssueTitle(state: FcmProtectionUiState): String = when {
-    state.storageBlocked || state.issue == FcmProtectionIssue.STORAGE -> "无法读取保护记录"
-    state.issue == FcmProtectionIssue.GOOGLE_IDENTITY -> "等待核验 Google Play 服务"
-    state.issue == FcmProtectionIssue.MAINTENANCE_PENDING -> "等待核对上次心跳"
-    state.issue == FcmProtectionIssue.MAINTENANCE_BLOCKED -> "心跳维护已暂停"
-    state.issue == FcmProtectionIssue.SETUP_INCOMPLETE -> "FCM 授权尚未完成"
-    state.confirmationFailure != null -> "FCM 核验未通过"
-    else -> "FCM 授权待核验"
+    state.storageBlocked || state.issue == FcmProtectionIssue.STORAGE -> "Không đọc được bản ghi bảo vệ"
+    state.issue == FcmProtectionIssue.GOOGLE_IDENTITY -> "Chờ kiểm tra Dịch vụ Google Play"
+    state.issue == FcmProtectionIssue.MAINTENANCE_PENDING -> "Chờ xem kết quả heartbeat lần trước"
+    state.issue == FcmProtectionIssue.MAINTENANCE_BLOCKED -> "Đã tạm dừng duy trì heartbeat"
+    state.issue == FcmProtectionIssue.SETUP_INCOMPLETE -> "Chưa cấp xong quyền FCM"
+    state.confirmationFailure != null -> "Kiểm tra FCM không đạt"
+    else -> "Quyền FCM đang chờ kiểm tra"
 }
 
 internal fun fcmProtectionGuidance(state: FcmProtectionUiState): String = when {
     state.storageBlocked -> FcmProtectionIssue.STORAGE.detail
     state.issue != null -> state.issue.detail
     state.confirmationFailure != null -> when (state.confirmationFailure) {
-        FcmProtectionConfirmationFailure.HOST_UNAVAILABLE -> "请开启自动保护，并启动 Shizuku。"
+        FcmProtectionConfirmationFailure.HOST_UNAVAILABLE -> "Hãy bật tự động bảo vệ và khởi động Shizuku."
         FcmProtectionConfirmationFailure.BUSY,
-        FcmProtectionConfirmationFailure.STOP_PENDING -> "请稍后重试。"
-        FcmProtectionConfirmationFailure.READ_UNAVAILABLE -> "无法读取连接状态，请稍后重试。"
-        FcmProtectionConfirmationFailure.NOT_QUALIFIED -> "无法确认 Google Play 服务状态，请稍后重试。"
-        FcmProtectionConfirmationFailure.SHELL_UNAVAILABLE -> "请启动 Shizuku 并授权。"
-        FcmProtectionConfirmationFailure.NETWORK_UNAVAILABLE -> "请检查网络后重试。"
-        FcmProtectionConfirmationFailure.HOST_CHANGED -> "开启未完成，请重试。"
+        FcmProtectionConfirmationFailure.STOP_PENDING -> "Hãy thử lại sau."
+        FcmProtectionConfirmationFailure.READ_UNAVAILABLE -> "Không đọc được trạng thái kết nối, hãy thử lại sau."
+        FcmProtectionConfirmationFailure.NOT_QUALIFIED -> "Không xác nhận được trạng thái Dịch vụ Google Play, hãy thử lại sau."
+        FcmProtectionConfirmationFailure.SHELL_UNAVAILABLE -> "Hãy khởi động Shizuku và cấp quyền."
+        FcmProtectionConfirmationFailure.NETWORK_UNAVAILABLE -> "Hãy kiểm tra mạng rồi thử lại."
+        FcmProtectionConfirmationFailure.HOST_CHANGED -> "Chưa bật xong, hãy thử lại."
     }
     state.configured && (state.requiresConfirmation || state.maintenance == FcmMaintenanceState.RECONFIRM) ->
-        "正在核验 FCM 授权。"
-    state.maintenance == FcmMaintenanceState.WAITING_HOST -> "请开启自动保护，并启动 Shizuku。"
+        "Đang kiểm tra quyền FCM."
+    state.maintenance == FcmMaintenanceState.WAITING_HOST -> "Hãy bật tự động bảo vệ và khởi động Shizuku."
     else -> ""
 }
 @Composable internal fun FcmProtectionConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("开启 FCM 推送保护？") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Bật bảo vệ thông báo FCM?") },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("自动恢复已选应用的后台唤醒，并维护 FCM 连接。")
-            Text("若持续断开，Guardian 会自动间隔重连。")
-            Text("请保持 Shizuku 已启动并授权。")
-            Text("保存运行记录，不读取消息内容。")
+            Text("Tự khôi phục khả năng chạy nền cho các ứng dụng đã chọn và duy trì kết nối FCM.")
+            Text("Nếu mất kết nối kéo dài, Guardian sẽ tự nối lại theo từng khoảng thời gian.")
+            Text("Hãy giữ Shizuku luôn chạy và được cấp quyền.")
+            Text("Có lưu nhật ký hoạt động, không đọc nội dung tin nhắn.")
         } },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("确认开启") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Bật") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } })
 }

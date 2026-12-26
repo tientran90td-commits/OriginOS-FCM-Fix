@@ -53,15 +53,15 @@ internal fun stoppedRecoveryActionPresentation(
 }
 
 internal fun targetWakePresentation(target: SelectedTargetUiState, checking: Boolean = false): TargetStatusPresentation = when {
-    checking -> TargetStatusPresentation("正在复检…", TargetStatusTone.NEUTRAL)
+    checking -> TargetStatusPresentation("Đang kiểm tra…", TargetStatusTone.NEUTRAL)
     target.status == TargetAutostartStatus.IDENTITY_CHANGED ->
-        TargetStatusPresentation("应用已变化，请重新选择", TargetStatusTone.UNCERTAIN)
+        TargetStatusPresentation("Ứng dụng đã thay đổi, hãy chọn lại", TargetStatusTone.UNCERTAIN)
     else -> when (target.stoppedSnapshot.status) {
-        TargetStoppedStatus.NOT_STOPPED -> TargetStatusPresentation("允许后台唤醒", TargetStatusTone.SUCCESS)
-        TargetStoppedStatus.STOPPED -> TargetStatusPresentation("后台唤醒受限", TargetStatusTone.FAILURE)
-        TargetStoppedStatus.IDENTITY_CHANGED -> TargetStatusPresentation("应用已变化，请重新选择", TargetStatusTone.UNCERTAIN)
-        TargetStoppedStatus.NOT_CHECKED -> TargetStatusPresentation("尚未检查", TargetStatusTone.NEUTRAL)
-        TargetStoppedStatus.UNKNOWN -> TargetStatusPresentation("状态未知，请复检", TargetStatusTone.UNCERTAIN)
+        TargetStoppedStatus.NOT_STOPPED -> TargetStatusPresentation("Được phép chạy nền", TargetStatusTone.SUCCESS)
+        TargetStoppedStatus.STOPPED -> TargetStatusPresentation("Bị hạn chế chạy nền", TargetStatusTone.FAILURE)
+        TargetStoppedStatus.IDENTITY_CHANGED -> TargetStatusPresentation("Ứng dụng đã thay đổi, hãy chọn lại", TargetStatusTone.UNCERTAIN)
+        TargetStoppedStatus.NOT_CHECKED -> TargetStatusPresentation("Chưa kiểm tra", TargetStatusTone.NEUTRAL)
+        TargetStoppedStatus.UNKNOWN -> TargetStatusPresentation("Chưa rõ trạng thái, hãy kiểm tra lại", TargetStatusTone.UNCERTAIN)
     }
 }
 
@@ -76,9 +76,9 @@ internal fun stoppedRecoveryReceiptPresentation(
     return when {
         recovery.recordStage == StoppedRecoveryStage.RECONCILED && !recovery.needsReconcile && !recovery.storageBlocked -> {
             val observation = when (recovery.receiptOutcome) {
-                StoppedRecoveryOutcome.STILL_STOPPED -> "上次复检：仍受限，恢复结果待确认"
-                StoppedRecoveryOutcome.FLAG_CLEARED -> "上次复检：允许后台唤醒，恢复结果待确认"
-                else -> "上次复检：恢复结果待确认"
+                StoppedRecoveryOutcome.STILL_STOPPED -> "Lần kiểm tra trước: vẫn bị hạn chế, kết quả khôi phục chờ xác nhận"
+                StoppedRecoveryOutcome.FLAG_CLEARED -> "Lần kiểm tra trước: được phép chạy nền, kết quả khôi phục chờ xác nhận"
+                else -> "Lần kiểm tra trước: kết quả khôi phục chờ xác nhận"
             }
             TargetStatusPresentation(
                 observation,
@@ -88,10 +88,10 @@ internal fun stoppedRecoveryReceiptPresentation(
         recovery.phase == StoppedRecoveryPhase.IDLE && !recovery.needsReconcile && !recovery.storageBlocked &&
             recovery.receiptOutcome != null && recovery.receiptOutcome != StoppedRecoveryOutcome.UNCONFIRMED -> {
             val history = when (recovery.receiptOutcome) {
-                StoppedRecoveryOutcome.FLAG_CLEARED -> "上次恢复：已解除限制"
-                StoppedRecoveryOutcome.STILL_STOPPED -> "上次恢复：仍受限"
-                StoppedRecoveryOutcome.NO_WRITE_NEEDED -> "上次核对：无需恢复"
-                else -> "上次恢复：未完成"
+                StoppedRecoveryOutcome.FLAG_CLEARED -> "Lần khôi phục trước: đã gỡ hạn chế"
+                StoppedRecoveryOutcome.STILL_STOPPED -> "Lần khôi phục trước: vẫn bị hạn chế"
+                StoppedRecoveryOutcome.NO_WRITE_NEEDED -> "Lần kiểm tra trước: không cần khôi phục"
+                else -> "Lần khôi phục trước: chưa xong"
             }
             TargetStatusPresentation(
                 history,
@@ -101,17 +101,17 @@ internal fun stoppedRecoveryReceiptPresentation(
         sameIdentity && recovery.phase == StoppedRecoveryPhase.SUCCESS && !recovery.needsReconcile &&
             target.hasKnownClearedFlag() &&
             recovery.receiptOutcome == StoppedRecoveryOutcome.FLAG_CLEARED ->
-            TargetStatusPresentation("操作成功：已解除停止限制", TargetStatusTone.SUCCESS)
+            TargetStatusPresentation("Thành công: đã gỡ trạng thái buộc dừng", TargetStatusTone.SUCCESS)
         sameIdentity && recovery.phase == StoppedRecoveryPhase.SUCCESS && !recovery.needsReconcile &&
             target.hasKnownClearedFlag() &&
             recovery.receiptOutcome == StoppedRecoveryOutcome.NO_WRITE_NEEDED ->
-            TargetStatusPresentation("无需恢复：当前未被停止", TargetStatusTone.SUCCESS)
+            TargetStatusPresentation("Không cần khôi phục: ứng dụng không bị dừng", TargetStatusTone.SUCCESS)
         sameIdentity && target.stoppedSnapshot.status == TargetStoppedStatus.STOPPED &&
             recovery.phase == StoppedRecoveryPhase.FAILED ->
-            TargetStatusPresentation("恢复失败：停止限制仍存在", TargetStatusTone.FAILURE)
+            TargetStatusPresentation("Khôi phục lỗi: ứng dụng vẫn bị buộc dừng", TargetStatusTone.FAILURE)
         recovery.receiptOutcome != null || recovery.needsReconcile || recovery.storageBlocked ||
             recovery.phase == StoppedRecoveryPhase.UNCONFIRMED ->
-            TargetStatusPresentation("结果未确认：请复检或核对上次结果", TargetStatusTone.UNCERTAIN)
+            TargetStatusPresentation("Chưa rõ kết quả: hãy kiểm tra lại hoặc xem kết quả lần trước", TargetStatusTone.UNCERTAIN)
         else -> null
     }
 }

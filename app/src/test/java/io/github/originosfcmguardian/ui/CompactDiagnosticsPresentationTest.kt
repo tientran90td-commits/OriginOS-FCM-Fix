@@ -16,9 +16,9 @@ class CompactDiagnosticsPresentationTest {
         SocketSource(SourceCompleteness.COMPLETE, matched), SocketSource(SourceCompleteness.COMPLETE, false), false, emptyList())
 
     @Test fun healthySummaryRequiresCompletedLoadsAndNoIssues() {
-        assertEquals("暂无需要处理的问题", diagnosticSummary(loaded()))
-        assertNotEquals("暂无需要处理的问题", diagnosticSummary(loaded().copy(targetSelectionLoadState = HomeSourceLoadState.LOADING)))
-        assertNotEquals("暂无需要处理的问题", diagnosticSummary(loaded().copy(targetSelectionLoadState = HomeSourceLoadState.FAILED)))
+        assertEquals("Chưa có vấn đề nào cần xử lý", diagnosticSummary(loaded()))
+        assertNotEquals("Chưa có vấn đề nào cần xử lý", diagnosticSummary(loaded().copy(targetSelectionLoadState = HomeSourceLoadState.LOADING)))
+        assertNotEquals("Chưa có vấn đề nào cần xử lý", diagnosticSummary(loaded().copy(targetSelectionLoadState = HomeSourceLoadState.FAILED)))
     }
 
     @Test fun unresolvedRecoveryAndStorageRemainIssues() {
@@ -31,12 +31,12 @@ class CompactDiagnosticsPresentationTest {
 
     @Test fun positiveNegativeStaleAndUnknownConnectionNeverClaimProtection() {
         val positive = GmsConnectionUiState(observation = sample(true), networkTrackingAvailable = true)
-        assertEquals("FCM 连接状态未知", gmsConnectionSummary(positive, 500))
-        assertTrue(gmsConnectionSummary(positive, 30501).contains("状态已过期"))
-        assertTrue(gmsConnectionSummary(positive.copy(networkChanged = true), 500).contains("网络已变化"))
-        assertEquals("FCM 连接状态未知", gmsConnectionSummary(positive.copy(observation = sample(false)), 500))
-        assertTrue(gmsConnectionSummary(GmsConnectionUiState(), 500).contains("未知"))
-        assertFalse(gmsConnectionSummary(positive, 500).contains("已保护"))
+        assertEquals("Chưa rõ trạng thái kết nối FCM", gmsConnectionSummary(positive, 500))
+        assertTrue(gmsConnectionSummary(positive, 30501).contains("Thông tin đã cũ"))
+        assertTrue(gmsConnectionSummary(positive.copy(networkChanged = true), 500).contains("Mạng đã đổi"))
+        assertEquals("Chưa rõ trạng thái kết nối FCM", gmsConnectionSummary(positive.copy(observation = sample(false)), 500))
+        assertTrue(gmsConnectionSummary(GmsConnectionUiState(), 500).contains("chưa rõ"))
+        assertFalse(gmsConnectionSummary(positive, 500).contains("Đang được bảo vệ"))
     }
 
     @Test fun recentActionsAreBoundedFixedCategoriesNotRawSummary() {

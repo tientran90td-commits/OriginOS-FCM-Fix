@@ -40,7 +40,7 @@ class RecipientProtectionControlsTest {
         } }
         compose.onNodeWithText("选择 Second 自动保护？").assertExists()
         compose.onNodeWithText("example.second", substring = true).assertExists()
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Hủy").performClick()
         compose.runOnIdle { assertEquals(0, grants); assertEquals(1, cancels) }
     }
 }

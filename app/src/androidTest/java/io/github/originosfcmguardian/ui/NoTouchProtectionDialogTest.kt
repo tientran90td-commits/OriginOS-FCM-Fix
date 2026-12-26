@@ -18,9 +18,9 @@ class NoTouchProtectionDialogTest {
             NoTouchProtectionDialog({}, { callback -> requests++; callback("系统添加入口暂不可用") })
         } }
         compose.runOnIdle { assertEquals(0, requests) }
-        compose.onNodeWithText("将“推送保护”添加到控制中心，下拉显示时可恢复意外中断的保护。").assertExists()
-        compose.onNodeWithText("请保持 Shizuku 和 FCM 推送保护开启。手动关闭保护后不会自动开启。").assertExists()
-        compose.onNodeWithText("添加磁贴").performClick()
+        compose.onNodeWithText("Thêm ô “Bảo vệ thông báo” vào Trung tâm điều khiển; mỗi lần kéo xuống, ô này có thể bật lại bảo vệ nếu bị ngắt bất ngờ.").assertExists()
+        compose.onNodeWithText("Hãy giữ Shizuku và Bảo vệ thông báo FCM luôn bật. Nếu bạn tự tắt bảo vệ, ứng dụng sẽ không tự bật lại.").assertExists()
+        compose.onNodeWithText("Thêm ô").performClick()
         compose.runOnIdle { assertEquals(1, requests) }
         compose.onNodeWithText("系统添加入口暂不可用").assertExists()
     }

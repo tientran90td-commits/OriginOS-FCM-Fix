@@ -19,7 +19,7 @@ class DiagnosticReportExportButtonTest {
         var exports = 0
         compose.setContent { MaterialTheme { DiagnosticReportExportButton(false) { exports++ } } }
         compose.runOnIdle { assertEquals(0, exports) }
-        compose.onNodeWithText("导出日志").assertIsEnabled().performClick()
+        compose.onNodeWithText("Xuất nhật ký").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, exports) }
         compose.onNodeWithText("选择报告格式").assertDoesNotExist()
         compose.onNodeWithText("包含软件信息").assertDoesNotExist()
@@ -32,10 +32,10 @@ class DiagnosticReportExportButtonTest {
         var exports = 0
         val busy = mutableStateOf(true)
         compose.setContent { MaterialTheme { DiagnosticReportExportButton(busy.value) { exports++ } } }
-        compose.onNodeWithText("正在准备…").assertIsNotEnabled()
+        compose.onNodeWithText("Đang chuẩn bị…").assertIsNotEnabled()
         compose.onNodeWithText("选择报告格式").assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, exports); busy.value = false }
-        compose.onNodeWithText("导出日志").assertIsEnabled().performClick()
+        compose.onNodeWithText("Xuất nhật ký").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, exports) }
     }
 }

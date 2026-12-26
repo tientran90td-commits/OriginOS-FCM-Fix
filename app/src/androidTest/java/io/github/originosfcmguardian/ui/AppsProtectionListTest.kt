@@ -37,11 +37,11 @@ class AppsProtectionListTest {
     @Test fun searchComesFirstAndSettingsActionsShareTheHeaderEdges() {
         compose.setContent { GuardianTheme { AppsProtectionList(ready, "", {}, {}, {}, {}, {}, {},
             Modifier.fillMaxSize()) } }
-        val search = compose.onNodeWithContentDescription("搜索名称或包名").fetchSemanticsNode().boundsInRoot
-        val systemLabel = compose.onNodeWithText("显示系统应用").fetchSemanticsNode().boundsInRoot
-        val systemSwitch = compose.onNodeWithContentDescription("显示系统应用").fetchSemanticsNode().boundsInRoot
-        val recheck = compose.onNodeWithText("复检已选应用").fetchSemanticsNode().boundsInRoot
-        val refresh = compose.onNodeWithText("刷新").fetchSemanticsNode().boundsInRoot
+        val search = compose.onNodeWithContentDescription("Tìm theo tên hoặc tên gói").fetchSemanticsNode().boundsInRoot
+        val systemLabel = compose.onNodeWithText("Hiện ứng dụng hệ thống").fetchSemanticsNode().boundsInRoot
+        val systemSwitch = compose.onNodeWithContentDescription("Hiện ứng dụng hệ thống").fetchSemanticsNode().boundsInRoot
+        val recheck = compose.onNodeWithText("Kiểm tra ứng dụng đã chọn").fetchSemanticsNode().boundsInRoot
+        val refresh = compose.onNodeWithText("Làm mới").fetchSemanticsNode().boundsInRoot
         assertTrue(search.bottom <= systemLabel.top)
         assertTrue(systemSwitch.bottom <= recheck.top)
         assertEquals(search.left, systemLabel.left, 1f)
@@ -71,7 +71,7 @@ class AppsProtectionListTest {
             AutomaticProtectionTargetState(first, savedAuthorization = true))))
         compose.setContent { MaterialTheme { AppsProtectionList(state, "NO_MATCH", {}, {}, {}, {}, {}, {},
             Modifier.fillMaxSize(), onRecheckSelected = { checks++ }) } }
-        compose.onNodeWithText("复检已选应用").assertIsEnabled().performClick()
+        compose.onNodeWithText("Kiểm tra ứng dụng đã chọn").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, checks) }
     }
 
@@ -97,14 +97,14 @@ class AppsProtectionListTest {
         compose.setContent { MaterialTheme { AppsProtectionList(state.value, "", {}, {},
             { grants++ }, { revocations++ }, {}, {}, Modifier.fillMaxSize(),
             onShowSystemAppsChanged = { displayChanges++; state.value = state.value.copy(showSystemApps = it) }) } }
-        compose.onNodeWithContentDescription("显示系统应用").assertIsOff().performClick()
-        compose.onNodeWithContentDescription("显示系统应用").assertIsOn()
+        compose.onNodeWithContentDescription("Hiện ứng dụng hệ thống").assertIsOff().performClick()
+        compose.onNodeWithContentDescription("Hiện ứng dụng hệ thống").assertIsOn()
         compose.onNodeWithContentDescription("已保护（1）").assertExists()
         compose.onNodeWithContentDescription("所有应用（2）").assertExists()
         compose.onNodeWithContentDescription("Android 自动保护选择").assertIsOff().assertIsNotEnabled()
         compose.onNodeWithContentDescription("Second 自动保护选择").assertExists()
-        compose.onNodeWithContentDescription("显示系统应用").performClick()
-        compose.onNodeWithContentDescription("显示系统应用").assertIsOff()
+        compose.onNodeWithContentDescription("Hiện ứng dụng hệ thống").performClick()
+        compose.onNodeWithContentDescription("Hiện ứng dụng hệ thống").assertIsOff()
         compose.onNodeWithContentDescription("Android 自动保护选择").assertDoesNotExist()
         compose.onNodeWithContentDescription("First 自动保护选择").assertIsOn().assertIsEnabled()
         compose.runOnIdle {
@@ -124,7 +124,7 @@ class AppsProtectionListTest {
         compose.onNodeWithText("true installation fixture").assertExists()
         compose.runOnIdle { state.value = state.value.copy(showSystemApps = false) }
         compose.onNodeWithText("true installation fixture").assertExists()
-        compose.onNodeWithText("应用已卸载或更新，请刷新").assertDoesNotExist()
+        compose.onNodeWithText("Ứng dụng đã bị gỡ hoặc cập nhật, hãy làm mới").assertDoesNotExist()
         compose.onNodeWithContentDescription("First 详情内 自动保护选择").assertIsOff().assertIsEnabled()
     }
 
@@ -136,10 +136,10 @@ class AppsProtectionListTest {
         compose.setContent { MaterialTheme { AppsProtectionList(state, query.value, { query.value = it }, {},
             { error("Unexpected enable") }, { stopped = it }, {}, {}, Modifier.fillMaxSize()) } }
         compose.onNodeWithContentDescription("已保护（1）").assertExists()
-        compose.onNodeWithText("等待恢复").assertDoesNotExist()
+        compose.onNodeWithText("Đang chờ khôi phục").assertDoesNotExist()
         compose.onNodeWithContentDescription("First 自动保护选择").assertIsOn().assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(first, stopped) }
-        compose.onNodeWithContentDescription("搜索名称或包名").performTextInput("EXAMPLE.SEC")
+        compose.onNodeWithContentDescription("Tìm theo tên hoặc tên gói").performTextInput("EXAMPLE.SEC")
         compose.onNodeWithContentDescription("已保护（0）").assertExists()
         compose.onNodeWithContentDescription("所有应用（1）").assertExists()
         compose.onNodeWithText("example.second").assertExists()
@@ -154,12 +154,12 @@ class AppsProtectionListTest {
         compose.setContent { MaterialTheme { AppsProtectionList(state, query.value, { query.value = it }, {},
             { error("Unexpected selection") }, { error("Unexpected removal") }, {}, {}, Modifier.fillMaxSize()) } }
         compose.onNodeWithContentDescription("上次已知选择（0）").assertExists()
-        compose.onNodeWithText("已保护").assertDoesNotExist()
-        compose.onNodeWithText("应用选择记录暂不可用").assertExists()
-        compose.onNodeWithText("尚未选择保护应用").assertDoesNotExist()
-        compose.onNodeWithContentDescription("搜索名称或包名").performTextInput("Telegram")
-        compose.onNodeWithText("应用选择记录暂不可用").assertExists()
-        compose.onNodeWithText("没有匹配的已选择应用").assertDoesNotExist()
+        compose.onNodeWithText("Đang được bảo vệ").assertDoesNotExist()
+        compose.onNodeWithText("Tạm thời không đọc được danh sách ứng dụng đã chọn").assertExists()
+        compose.onNodeWithText("Chưa chọn ứng dụng nào để bảo vệ").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Tìm theo tên hoặc tên gói").performTextInput("Telegram")
+        compose.onNodeWithText("Tạm thời không đọc được danh sách ứng dụng đã chọn").assertExists()
+        compose.onNodeWithText("Không có ứng dụng đã chọn nào khớp").assertDoesNotExist()
     }
 
     @Test fun directSwitchOpensConsentAndCancelDoesNotCheckOrEnrollApp() {
@@ -174,7 +174,7 @@ class AppsProtectionListTest {
         compose.onNodeWithContentDescription("Second 自动保护选择").performClick()
         compose.onNodeWithText("选择 Second 自动保护？").assertExists()
         compose.runOnIdle { assertEquals(0, grants); assertEquals(0, state.value.selectedTargets.size) }
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Hủy").performClick()
         compose.onNodeWithContentDescription("Second 自动保护选择").assertIsOff().assertIsEnabled()
         compose.runOnIdle { assertEquals(0, grants); assertEquals(0, state.value.selectedTargets.size) }
     }
@@ -184,15 +184,15 @@ class AppsProtectionListTest {
             visibleAppsLoadState = HomeSourceLoadState.FAILED, appsMessage = "读取失败"))
         var retries = 0
         compose.setContent { MaterialTheme { AppsProtectionList(state.value, "", {}, { retries++ }, {}, {}, {}, {}, Modifier.fillMaxSize()) } }
-        compose.onNodeWithText("重试").performClick()
-        compose.onNodeWithText("此应用不支持自动保护").assertDoesNotExist()
+        compose.onNodeWithText("Thử lại").performClick()
+        compose.onNodeWithText("Ứng dụng này không hỗ trợ tự động bảo vệ").assertDoesNotExist()
         compose.onNodeWithContentDescription("First 自动保护选择").assertIsOff().assertIsNotEnabled()
         compose.onNodeWithTag("app-details:${first.packageName}:true").performClick()
-        compose.onNodeWithText("此应用不支持自动保护").assertExists()
+        compose.onNodeWithText("Ứng dụng này không hỗ trợ tự động bảo vệ").assertExists()
         compose.onNodeWithContentDescription("First 详情内 自动保护选择").assertIsOff().assertIsNotEnabled()
-        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithText("Đóng").performClick()
         compose.runOnIdle { assertEquals(1, retries); state.value = state.value.copy(visibleAppsLoadState = HomeSourceLoadState.LOADED, visibleApps = emptyList()) }
-        compose.onNodeWithText("没有其他可见应用").assertExists()
+        compose.onNodeWithText("Không còn ứng dụng nào khác").assertExists()
     }
 
     @Test fun applicationHeaderOpensOnlyItsSheetAndCloseReturnsToCompactList() {
@@ -201,14 +201,14 @@ class AppsProtectionListTest {
             AutomaticProtectionTargetState(second, savedAuthorization = true))))
         compose.setContent { MaterialTheme { AppsProtectionList(state, "", {}, {}, {}, {}, {},
             { Text("${it.app.label} detail fixture") }, Modifier.fillMaxSize()) } }
-        compose.onNodeWithText("详情").assertDoesNotExist()
-        compose.onNodeWithText("收起").assertDoesNotExist()
+        compose.onNodeWithText("Chi tiết").assertDoesNotExist()
+        compose.onNodeWithText("Thu gọn").assertDoesNotExist()
         compose.onNodeWithText("First detail fixture").assertDoesNotExist()
         compose.onNodeWithTag("app-details:${first.packageName}:true").performClick()
         compose.onNodeWithTag("app-sheet:${first.packageName}").assertExists()
         compose.onNodeWithText("First detail fixture").assertExists()
         compose.onNodeWithText("Second detail fixture").assertDoesNotExist()
-        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithText("Đóng").performClick()
         compose.onNodeWithTag("app-sheet:${first.packageName}").assertDoesNotExist()
         compose.onNodeWithText("First detail fixture").assertDoesNotExist()
         compose.onNodeWithTag("app-details:${second.packageName}:true").performClick()
@@ -231,7 +231,7 @@ class AppsProtectionListTest {
         compose.runOnIdle { assertEquals(2, stops) }
         compose.onNodeWithText("First detail fixture").assertExists()
         compose.onNodeWithText("Second detail fixture").assertDoesNotExist()
-        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithText("Đóng").performClick()
         compose.onNodeWithTag("app-details:${second.packageName}:true").performClick()
         compose.onNodeWithText("Second detail fixture").assertExists()
         compose.onNodeWithContentDescription("Second 详情内 自动保护选择").assertIsOff()
@@ -247,7 +247,7 @@ class AppsProtectionListTest {
         compose.runOnIdle {
             state.value = ready.copy(visibleApps = listOf(ready.visibleApps.first().copy(identity = first.copy(uid = 10223))))
         }
-        compose.onNodeWithText("应用已卸载或更新，请刷新").assertExists()
+        compose.onNodeWithText("Ứng dụng đã bị gỡ hoặc cập nhật, hãy làm mới").assertExists()
         compose.onNodeWithText("false installation fixture").assertExists()
         compose.onNodeWithContentDescription("First 详情内 自动保护选择").assertIsOff().assertIsNotEnabled()
         compose.runOnIdle { assertEquals(0, enables) }
@@ -266,7 +266,7 @@ class AppsProtectionListTest {
         compose.onNodeWithContentDescription("Second 详情内 自动保护选择").assertIsOff().performClick()
         compose.onNodeWithTag("app-sheet:${second.packageName}").assertDoesNotExist()
         compose.onNodeWithText("选择 Second 自动保护？").assertExists()
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Hủy").performClick()
         compose.onNodeWithContentDescription("Second 自动保护选择").assertIsOff()
         compose.runOnIdle { assertEquals(0, grants); assertEquals(0, state.value.selectedTargets.size) }
     }

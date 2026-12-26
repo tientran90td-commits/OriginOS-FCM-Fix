@@ -65,10 +65,10 @@ class AppsProtectionPresentationTest {
         assertTrue(groups.all.isEmpty())
         groups.protected.forEach { row ->
             assertTrue(targetAutomaticProtectionState(waiting, row.app.identity!!).savedAuthorization)
-            assertEquals("等待恢复", protectionAppStatus(state, row))
+            assertEquals("Đang chờ khôi phục", protectionAppStatus(state, row))
         }
         val pending = state.copy(automaticProtection = waiting.copy(waitingForReconciliation = true))
-        assertEquals("等待复检", protectionAppStatus(pending, groups.protected.first()))
+        assertEquals("Chờ kiểm tra lại", protectionAppStatus(pending, groups.protected.first()))
     }
 
     @Test fun compactCountsUseExactAuthorizedInstallationEvenWhileWaitingForPrivilege() {
@@ -122,7 +122,7 @@ class AppsProtectionPresentationTest {
         assertFalse(canPrepareAppProtection(state, state.visibleApps.single()))
         val oldRow = groups.protected.single { !it.currentInstallation }
         assertTrue(targetAutomaticProtectionState(state.automaticProtection, oldRow.app.identity!!).savedAuthorization)
-        assertEquals("应用已变化，请重新选择", protectionAppStatus(state, oldRow))
+        assertEquals("Ứng dụng đã thay đổi, hãy chọn lại", protectionAppStatus(state, oldRow))
     }
 
     @Test fun unavailableSelectedRowsStayVisibleWithoutClaimingAVisibleInstallation() {
@@ -205,7 +205,7 @@ class AppsProtectionPresentationTest {
         val state = ready.copy(stoppedRecovery = StoppedRecoveryUiState(loaded = true, recordIdentity = first,
             receiptOutcome = StoppedRecoveryOutcome.STILL_STOPPED))
         assertTrue(protectionAppGroups(state, "").protected.isEmpty())
-        assertEquals("上次恢复未完成，请复检",
+        assertEquals("Lần khôi phục trước chưa xong, hãy kiểm tra lại",
             protectionAppStatus(state, ProtectionAppRow(firstApp, true)))
         assertFalse(targetAutomaticProtectionState(state.automaticProtection, first).savedAuthorization)
     }
@@ -271,14 +271,14 @@ class AppsProtectionPresentationTest {
 
     @Test fun unavailableSelectionNeverClaimsEmptyConfigurationOrSearchResult() {
         for (query in listOf("", "   ", "Telegram")) {
-            assertEquals("应用选择记录暂不可用", protectedAppsEmptyLabel(false, query))
+            assertEquals("Tạm thời không đọc được danh sách ứng dụng đã chọn", protectedAppsEmptyLabel(false, query))
         }
     }
 
     @Test fun availableEmptySelectionDistinguishesNoConfigurationFromNoSearchMatch() {
-        assertEquals("尚未选择保护应用", protectedAppsEmptyLabel(true, ""))
-        assertEquals("尚未选择保护应用", protectedAppsEmptyLabel(true, "   "))
-        assertEquals("没有匹配的已选择应用", protectedAppsEmptyLabel(true, "Telegram"))
+        assertEquals("Chưa chọn ứng dụng nào để bảo vệ", protectedAppsEmptyLabel(true, ""))
+        assertEquals("Chưa chọn ứng dụng nào để bảo vệ", protectedAppsEmptyLabel(true, "   "))
+        assertEquals("Không có ứng dụng đã chọn nào khớp", protectedAppsEmptyLabel(true, "Telegram"))
     }
 
     @Test fun failedEnrollmentRemovedSelectionOrOldGrantCannotProceed() = runBlocking {

@@ -131,7 +131,7 @@ internal class ProtectionConsentStore(private val storage: ProtectionAuthoritySt
         }
     } catch (_: Exception) { unavailable() }
 
-    private fun unavailable() = AutomaticCheckDecision.Pause("保护不可用：持久授权或限频记录无法确认，请重新确认")
+    private fun unavailable() = AutomaticCheckDecision.Pause("Không thể bảo vệ: không xác nhận được quyền đã lưu hoặc bản ghi giới hạn tần suất, hãy xác nhận lại")
 
     /** Explicitly confirms exactly one current eligible identity; unrelated grants retain their tokens. */
     fun grantRecipientExplicit(identity: SelectedTargetIdentity, fingerprint: String, clock: BudgetClock): TargetConsentLease =
@@ -184,7 +184,7 @@ internal class ProtectionConsentStore(private val storage: ProtectionAuthoritySt
         }
     } catch (_: Exception) { recoveryUnavailable() }
 
-    private fun recoveryUnavailable() = AutomaticCheckDecision.Pause("保护不可用：当前持久授权无法确认，请重新确认")
+    private fun recoveryUnavailable() = AutomaticCheckDecision.Pause("Không thể bảo vệ: không xác nhận được quyền đã lưu hiện tại, hãy xác nhận lại")
 
     /** Exact identity only; a removed old install must not revoke a newly confirmed replacement. */
     fun revokeTarget(identity: SelectedTargetIdentity): Boolean = storage.exclusive {

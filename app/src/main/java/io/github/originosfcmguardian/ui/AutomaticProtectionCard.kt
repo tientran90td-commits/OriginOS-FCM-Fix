@@ -56,7 +56,7 @@ internal fun canEnableTargetAutomaticProtection(state: HomeUiState, identity: Se
 
 internal fun targetAutomaticProtectionState(state: AutomaticProtectionState, identity: SelectedTargetIdentity): AutomaticProtectionState {
     val target = state.targets.firstOrNull { it.identity == identity }
-        ?: return AutomaticProtectionState(detail = "此应用未开启自动保护")
+        ?: return AutomaticProtectionState(detail = "Ứng dụng này chưa bật tự động bảo vệ")
     return AutomaticProtectionState(enabled = target.enabled && !state.waitingForReconciliation, busy = target.busy,
         detail = target.detail, lastCheckedAtMillis = target.lastCheckedAtMillis,
         lastOutcome = target.lastOutcome, savedAuthorization = target.savedAuthorization,
@@ -66,19 +66,19 @@ internal fun targetAutomaticProtectionState(state: AutomaticProtectionState, ide
 }
 
 internal fun automaticProtectionStatusLabel(state: AutomaticProtectionState): String = when {
-    state.waitingForReconciliation -> "等待复检"
-    state.busy -> "正在启动…"
-    state.waitingForService -> "等待保护服务"
-    state.waitingForPrivilege -> "等待 Shizuku"
-    state.enabled -> "保护已开启"
-    state.savedAuthorization -> "等待复检"
-    else -> "保护未开启"
+    state.waitingForReconciliation -> "Chờ kiểm tra lại"
+    state.busy -> "Đang khởi động…"
+    state.waitingForService -> "Đang chờ dịch vụ bảo vệ"
+    state.waitingForPrivilege -> "Đang chờ Shizuku"
+    state.enabled -> "Đang bảo vệ"
+    state.savedAuthorization -> "Chờ kiểm tra lại"
+    else -> "Chưa bật bảo vệ"
 }
 
 internal fun ProtectionNotificationVisibility.label(): String = when (this) {
-    ProtectionNotificationVisibility.ALLOWED -> "保护通知：允许显示"
-    ProtectionNotificationVisibility.BLOCKED -> "保护通知：系统已关闭"
-    ProtectionNotificationVisibility.UNKNOWN -> "保护通知：状态未知"
+    ProtectionNotificationVisibility.ALLOWED -> "Thông báo bảo vệ: được phép hiện"
+    ProtectionNotificationVisibility.BLOCKED -> "Thông báo bảo vệ: hệ thống đã tắt"
+    ProtectionNotificationVisibility.UNKNOWN -> "Thông báo bảo vệ: chưa rõ trạng thái"
 }
 
 @Composable
@@ -95,7 +95,7 @@ internal fun AutomaticProtectionCard(
     showPreferences: Boolean = true,
     showProtectionControls: Boolean = true,
     showToggle: Boolean = true,
-    targetLabel: String = "应用",
+    targetLabel: String = "Ứng dụng",
     notificationVisibility: ProtectionNotificationVisibility = ProtectionNotificationVisibility.UNKNOWN,
     onOpenAutostartSettings: (() -> Unit)? = null,
     autostartSettingsMessage: String? = null,
@@ -106,7 +106,7 @@ internal fun AutomaticProtectionCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (showProtectionControls) "$targetLabel 自动保护" else "后台设置", style = MaterialTheme.typography.titleMedium)
+            Text(if (showProtectionControls) "$targetLabel – tự động bảo vệ" else "Cài đặt chạy nền", style = MaterialTheme.typography.titleMedium)
             if (showProtectionControls) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
@@ -114,15 +114,15 @@ internal fun AutomaticProtectionCard(
                 if (showToggle) AutomaticProtectionToggle(state, canEnable, onEnable, onDisable, targetLabel)
             }
             if (state.revocationSaveFailed) {
-                Text("关闭状态保存失败，请重试。", style = MaterialTheme.typography.bodySmall,
+                Text("Lưu trạng thái tắt bị lỗi, hãy thử lại.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onDisable, shape = MaterialTheme.shapes.small) {
-                        Text("重试保存关闭状态", textAlign = TextAlign.Center)
+                        Text("Lưu lại trạng thái tắt", textAlign = TextAlign.Center)
                     }
                 }
             } else if (!state.enabled && !state.busy && !state.waitingForPrivilege &&
-                !state.waitingForReconciliation && state.detail != "自动保护未开启") {
+                !state.waitingForReconciliation && state.detail != "Chưa bật tự động bảo vệ") {
                 Text(state.detail, style = MaterialTheme.typography.bodySmall)
             }
             }
@@ -131,44 +131,44 @@ internal fun AutomaticProtectionCard(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { notificationSettingsFailed = !onOpenNotificationSettings() },
                         shape = MaterialTheme.shapes.small) {
-                        Text("通知显示设置", textAlign = TextAlign.Center)
+                        Text("Cài đặt hiện thông báo", textAlign = TextAlign.Center)
                     }
                 }
-                if (notificationSettingsFailed) Text("打开失败，请在系统通知管理中设置。",
+                if (notificationSettingsFailed) Text("Mở bị lỗi, hãy chỉnh trong phần quản lý thông báo của hệ thống.",
                     style = MaterialTheme.typography.bodySmall)
                 onOpenAutostartSettings?.let { openSettings ->
-                    Text("请允许 Guardian 和需要接收通知的应用自启动。", style = MaterialTheme.typography.bodySmall)
+                    Text("Hãy cho Guardian và các ứng dụng cần nhận thông báo tự khởi động.", style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = openSettings, shape = MaterialTheme.shapes.small) {
-                            Text("打开自启动设置", textAlign = TextAlign.Center)
+                            Text("Mở cài đặt tự khởi động", textAlign = TextAlign.Center)
                         }
                     }
                     autostartSettingsMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text("在最近任务中隐藏", modifier = Modifier.weight(1f))
-                Switch(modifier = Modifier.semantics { contentDescription = "最近任务隐藏开关" },
+                Text("Ẩn khỏi đa nhiệm", modifier = Modifier.weight(1f))
+                Switch(modifier = Modifier.semantics { contentDescription = "Công tắc ẩn khỏi đa nhiệm" },
                     checked = hiddenFromRecents, onCheckedChange = { if (it) confirmHide = true else onSetHidden(false) })
             }
-            recentsMessage?.let { Text("隐藏设置失败，请重试。", style = MaterialTheme.typography.bodySmall,
+            recentsMessage?.let { Text("Thiết lập ẩn bị lỗi, hãy thử lại.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error) }
             }
         }
     }
     if (confirmHide) AlertDialog(
         onDismissRequest = { confirmHide = false },
-        title = { Text("隐藏 Guardian 任务？") },
-        text = { Text("请先锁定后台任务，再隐藏。隐藏后可从桌面打开 Guardian。") },
-        confirmButton = { TextButton(onClick = { confirmHide = false; onSetHidden(true) }) { Text("确认隐藏") } },
-        dismissButton = { TextButton(onClick = { confirmHide = false }) { Text("取消") } },
+        title = { Text("Ẩn Guardian khỏi đa nhiệm?") },
+        text = { Text("Hãy khóa ứng dụng trong đa nhiệm trước rồi mới ẩn. Sau khi ẩn, vẫn mở được Guardian từ màn hình chính.") },
+        confirmButton = { TextButton(onClick = { confirmHide = false; onSetHidden(true) }) { Text("Ẩn") } },
+        dismissButton = { TextButton(onClick = { confirmHide = false }) { Text("Hủy") } },
     )
 }
 
 @Composable
 internal fun AutomaticProtectionToggle(state: AutomaticProtectionState, canEnable: Boolean,
-    onEnable: () -> Unit, onDisable: () -> Unit, targetLabel: String = "应用") {
-    Switch(modifier = Modifier.semantics { contentDescription = "自动保护总开关" },
+    onEnable: () -> Unit, onDisable: () -> Unit, targetLabel: String = "Ứng dụng") {
+    Switch(modifier = Modifier.semantics { contentDescription = "Công tắc tổng tự động bảo vệ" },
         checked = state.masterEnabled,
         enabled = automaticProtectionToggleEnabled(state, canEnable),
         onCheckedChange = { dispatchAutomaticProtectionToggle(state, canEnable, it, onEnable, onDisable) })
@@ -185,16 +185,16 @@ internal fun automaticProtectionToggleEnabled(state: AutomaticProtectionState, c
     state.masterEnabled || (!state.busy && !state.revocationSaveFailed && canEnable)
 
 @Composable
-internal fun AutomaticProtectionConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit, targetLabel: String = "应用", packageName: String = "") {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("选择 $targetLabel 自动保护？") },
+internal fun AutomaticProtectionConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit, targetLabel: String = "Ứng dụng", packageName: String = "") {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Chọn $targetLabel để tự động bảo vệ?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (packageName.isNotBlank()) Text(packageName, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("允许 Guardian 在此应用被停止时自动恢复后台唤醒。")
+                Text("Cho phép Guardian tự khôi phục khả năng chạy nền khi ứng dụng này bị buộc dừng.")
             }
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("授权并选择") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Cấp quyền và chọn") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } })
 }

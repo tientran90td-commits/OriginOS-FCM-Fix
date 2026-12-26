@@ -21,29 +21,29 @@ class FcmProtectionControlsTest {
             targetSelectionLoadState = HomeSourceLoadState.LOADED,
             stoppedRecovery = StoppedRecoveryUiState(loaded = true))
         compose.setContent { MaterialTheme { PushProtectionCard(ready, { requests++ }, {}) } }
-        compose.onNodeWithText("FCM推送保护").assertExists()
-        compose.onAllNodesWithContentDescription("FCM推送保护开关").assertCountEquals(1)
-        compose.onNodeWithContentDescription("自动保护总开关").assertDoesNotExist()
-        compose.onNodeWithContentDescription("FCM 保护开关").assertDoesNotExist()
-        compose.onNodeWithText("已开启时长 --:--:--").assertExists()
+        compose.onNodeWithText("Bảo vệ thông báo FCM").assertExists()
+        compose.onAllNodesWithContentDescription("Công tắc bảo vệ thông báo FCM").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ FCM").assertDoesNotExist()
+        compose.onNodeWithText("Đã bật được --:--:--").assertExists()
         compose.onNodeWithText("FCM连接时长", substring = true).assertDoesNotExist()
         compose.onNodeWithText("FCM 保护（试用）").assertDoesNotExist()
-        compose.onNodeWithText("低频心跳").assertDoesNotExist()
-        compose.onNodeWithText("FCM 恢复").assertDoesNotExist()
+        compose.onNodeWithText("Heartbeat định kỳ").assertDoesNotExist()
+        compose.onNodeWithText("Khôi phục FCM").assertDoesNotExist()
         compose.onNodeWithText("低频心跳（试用）").assertDoesNotExist()
         compose.onNodeWithText("FCM 恢复（试用）").assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, requests) }
-        compose.onNodeWithContentDescription("FCM推送保护开关").performClick()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ thông báo FCM").performClick()
         compose.runOnIdle { assertEquals(1, requests) }
     }
     @Test fun combinedDialogDoesNotConfirmUntilUserClicks() {
         var confirms = 0
         compose.setContent { MaterialTheme { FcmProtectionConfirmation({ confirms++ }, {}) } }
-        compose.onNodeWithText("开启 FCM 推送保护？").assertExists()
-        compose.onNodeWithText("自动恢复已选应用的后台唤醒，并维护 FCM 连接。").assertExists()
+        compose.onNodeWithText("Bật bảo vệ thông báo FCM?").assertExists()
+        compose.onNodeWithText("Tự khôi phục khả năng chạy nền cho các ứng dụng đã chọn và duy trì kết nối FCM.").assertExists()
         compose.onNodeWithText("开启 FCM 保护试用？").assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, confirms) }
-        compose.onNodeWithText("确认开启").performClick()
+        compose.onNodeWithText("Bật").performClick()
         compose.runOnIdle { assertEquals(1, confirms) }
     }
 }

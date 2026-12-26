@@ -53,7 +53,7 @@ class AppsSharedGuidanceTest {
                 onClearCorruptTargetSelection = {})
         } }
         compose.onNodeWithText("已选 2 个应用").assertExists()
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         compose.onNodeWithContentDescription("已保护（2）").assertExists()
         assertNoSharedHints()
         compose.onNodeWithTag("app-details:${first.identity.packageName}:true").performClick()
@@ -64,17 +64,17 @@ class AppsSharedGuidanceTest {
         assertDetailActions()
         assertNoSharedHints()
 
-        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithText("Đóng").performClick()
         compose.onNodeWithTag("app-details:${second.identity.packageName}:true").performClick()
         compose.onNodeWithText("Second fixture paused reason").assertDoesNotExist()
         compose.onNodeWithText("上次检测：${formatRecordTime(secondTime)}").assertDoesNotExist()
         compose.onNodeWithText("上次恢复未成功：限制仍存在").assertDoesNotExist()
         compose.onNodeWithText("复检结果：后台唤醒受限").assertExists()
         compose.onNodeWithText("撤销已保存授权").assertDoesNotExist()
-        compose.onNodeWithText("恢复接收").assertDoesNotExist()
+        compose.onNodeWithText("Khôi phục nhận tin").assertDoesNotExist()
         assertDetailActions()
         assertNoSharedHints()
-        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithText("Đóng").performClick()
         compose.onNodeWithTag("app-details:${first.identity.packageName}:true").performClick()
         compose.onNodeWithText("复检结果：允许后台唤醒").assertExists()
         assertNoSharedHints()
@@ -84,7 +84,7 @@ class AppsSharedGuidanceTest {
         compose.setContent { MaterialTheme {
             AutomaticProtectionCard(AutomaticProtectionState(), false, false, null, {}, {}, {}, showPreferences = false)
         } }
-        compose.onNodeWithText("保护未开启").assertExists()
+        compose.onNodeWithText("Chưa bật bảo vệ").assertExists()
         assertNoSharedHints()
     }
 
@@ -93,9 +93,9 @@ class AppsSharedGuidanceTest {
             AutomaticProtectionConfirmation({}, {}, "Fixture", "example.guidance.consent")
         } }
         compose.onNodeWithText("example.guidance.consent").assertExists()
-        compose.onNodeWithText("允许 Guardian 在此应用被停止时自动恢复后台唤醒。").assertExists()
-        compose.onNodeWithText("授权并选择").assertIsEnabled()
-        compose.onNodeWithText("取消").assertIsEnabled()
+        compose.onNodeWithText("Cho phép Guardian tự khôi phục khả năng chạy nền khi ứng dụng này bị buộc dừng.").assertExists()
+        compose.onNodeWithText("Cấp quyền và chọn").assertIsEnabled()
+        compose.onNodeWithText("Hủy").assertIsEnabled()
     }
 
     private fun assertNoSharedHints() {
@@ -105,8 +105,8 @@ class AppsSharedGuidanceTest {
     }
 
     private fun assertDetailActions() {
-        compose.onAllNodesWithText("复检").onLast().assertIsEnabled()
-        compose.onNodeWithText("系统设置").assertDoesNotExist()
-        compose.onNodeWithText("移除").assertDoesNotExist()
+        compose.onAllNodesWithText("kiểm tra lại").onLast().assertIsEnabled()
+        compose.onNodeWithText("Cài đặt hệ thống").assertDoesNotExist()
+        compose.onNodeWithText("Bỏ").assertDoesNotExist()
     }
 }

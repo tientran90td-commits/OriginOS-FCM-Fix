@@ -2,7 +2,7 @@ package io.github.originosfcmguardian.update
 
 import java.net.URI
 
-internal const val UPDATE_REPOSITORY = "XXhaos/OriginOS-FCM-Fix"
+internal const val UPDATE_REPOSITORY = "tientran90td-commits/OriginOS-FCM-Fix"
 internal const val UPDATE_PACKAGE = "io.github.originosfcmguardian"
 internal const val UPDATE_LATEST_URL = "https://api.github.com/repos/$UPDATE_REPOSITORY/releases/latest"
 internal const val MAX_UPDATE_APK_BYTES = 64L * 1024 * 1024

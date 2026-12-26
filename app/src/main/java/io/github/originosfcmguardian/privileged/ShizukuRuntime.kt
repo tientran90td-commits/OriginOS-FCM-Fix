@@ -16,7 +16,7 @@ class ShizukuRuntime(
 ) : AutoCloseable {
     private val started = AtomicBoolean(false)
     private val _status = MutableStateFlow(
-        ShizukuStatusSnapshot(ShizukuStatus.ERROR, "正在读取 Shizuku 状态"),
+        ShizukuStatusSnapshot(ShizukuStatus.ERROR, "Đang đọc trạng thái Shizuku"),
     )
     val status: StateFlow<ShizukuStatusSnapshot> = _status.asStateFlow()
 
@@ -34,8 +34,8 @@ class ShizukuRuntime(
             refresh()
             if (grantResult != PackageManager.PERMISSION_GRANTED && _status.value.status == ShizukuStatus.PERMISSION_REQUIRED) {
                 _status.value = _status.value.copy(detail = if (_status.value.authorizationBlocked)
-                    "Shizuku 授权被拒绝，请打开 Shizuku 管理 Guardian 的授权。"
-                    else "Shizuku 授权未获允许；需要时可再次点击 Shizuku 授权。")
+                    "Quyền Shizuku bị từ chối, hãy mở Shizuku để cấp quyền cho Guardian."
+                    else "Chưa được cấp quyền Shizuku; khi cần hãy bấm Cấp quyền Shizuku lần nữa.")
             }
         }
 
@@ -57,11 +57,11 @@ class ShizukuRuntime(
                 Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             val state = classifyShizukuStatus(installed, binderAlive, serverUid, granted)
             val blocked = state == ShizukuStatus.PERMISSION_REQUIRED && Shizuku.shouldShowRequestPermissionRationale()
-            ShizukuStatusSnapshot(state, if (blocked) "请打开 Shizuku 管理 Guardian 的授权。" else state.detail(serverUid), blocked)
+            ShizukuStatusSnapshot(state, if (blocked) "Hãy mở Shizuku để cấp quyền cho Guardian." else state.detail(serverUid), blocked)
         }.getOrElse {
             ShizukuStatusSnapshot(
                 ShizukuStatus.ERROR,
-                "Shizuku 状态读取失败，请刷新状态或打开 Shizuku。",
+                "Đọc trạng thái Shizuku bị lỗi, hãy làm mới hoặc mở Shizuku.",
             )
         }
         _status.value = snapshot
@@ -74,7 +74,7 @@ class ShizukuRuntime(
                 Shizuku.requestPermission(PERMISSION_REQUEST_CODE)
             }.onFailure {
                 _status.value = ShizukuStatusSnapshot(ShizukuStatus.ERROR,
-                    "Shizuku 授权请求未完成，请刷新状态或打开 Shizuku。")
+                    "Yêu cầu cấp quyền Shizuku chưa hoàn tất, hãy làm mới hoặc mở Shizuku.")
             }
             ShizukuUserAction.OPEN_MANAGER -> openManager()
             ShizukuUserAction.DOWNLOAD -> openShizukuDownloadPage()
@@ -85,7 +85,7 @@ class ShizukuRuntime(
     fun openManager() {
         if (!isManagerInstalled()) { openShizukuDownloadPage(); return }
         runCatching { openShizukuManager() }.onFailure {
-            _status.value = ShizukuStatusSnapshot(ShizukuStatus.ERROR, "无法打开 Shizuku，请从系统桌面打开。")
+            _status.value = ShizukuStatusSnapshot(ShizukuStatus.ERROR, "Không mở được Shizuku, hãy mở từ màn hình chính.")
         }
     }
 
@@ -107,7 +107,7 @@ class ShizukuRuntime(
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
-        } else _status.value = ShizukuStatusSnapshot(ShizukuStatus.ERROR, "无法打开 Shizuku，请从系统桌面打开。")
+        } else _status.value = ShizukuStatusSnapshot(ShizukuStatus.ERROR, "Không mở được Shizuku, hãy mở từ màn hình chính.")
     }
 
     private fun openShizukuDownloadPage() {
@@ -118,12 +118,12 @@ class ShizukuRuntime(
     }
 
     private fun ShizukuStatus.detail(serverUid: Int?): String = when (this) {
-        ShizukuStatus.NOT_INSTALLED -> "未安装；可打开官方 Shizuku 下载页"
-        ShizukuStatus.NOT_RUNNING -> "已安装，但服务未启动"
-        ShizukuStatus.PERMISSION_REQUIRED -> "服务已启动，等待 Guardian 授权"
-        ShizukuStatus.READY_SHELL -> "已连接 shell（UID 2000）"
-        ShizukuStatus.READY_ROOT -> "检测到 Root 模式（UID 0）；本项目明确不使用 Root"
-        ShizukuStatus.ERROR -> "服务身份异常（UID ${serverUid ?: "未知"}）"
+        ShizukuStatus.NOT_INSTALLED -> "Chưa cài; có thể mở trang tải Shizuku chính thức"
+        ShizukuStatus.NOT_RUNNING -> "Đã cài nhưng chưa khởi động dịch vụ"
+        ShizukuStatus.PERMISSION_REQUIRED -> "Dịch vụ đã chạy, chờ cấp quyền cho Guardian"
+        ShizukuStatus.READY_SHELL -> "Đã kết nối shell (UID 2000)"
+        ShizukuStatus.READY_ROOT -> "Phát hiện chế độ Root (UID 0); ứng dụng này không dùng Root"
+        ShizukuStatus.ERROR -> "Kiểu chạy của dịch vụ bất thường (UID ${serverUid ?: "chưa rõ"})"
     }
 
     private companion object {

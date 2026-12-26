@@ -16,18 +16,18 @@ import androidx.compose.ui.semantics.semantics
 import io.github.originosfcmguardian.gmsheartbeat.GmsAutoHeartbeatUiState
 
 internal fun gmsAutoHeartbeatHeadline(state: GmsAutoHeartbeatUiState): String = when {
-    state.busy || state.stopPending -> "正在核对心跳会话"
-    state.active -> "会话已开启 · 最短 15 分钟"
-    state.configured && state.resumeAuthorized && !state.requiresConfirmation -> "心跳已暂停 · 等待服务恢复"
-    state.configured -> "偏好已保存 · 心跳已暂停"
-    else -> "低频心跳未开启"
+    state.busy || state.stopPending -> "Đang kiểm tra phiên heartbeat"
+    state.active -> "Đã bật phiên · tối thiểu 15 phút"
+    state.configured && state.resumeAuthorized && !state.requiresConfirmation -> "Đã tạm dừng heartbeat · chờ dịch vụ chạy lại"
+    state.configured -> "Đã lưu lựa chọn · heartbeat đang tạm dừng"
+    else -> "Chưa bật heartbeat định kỳ"
 }
 
 internal fun gmsAutoHeartbeatScopeText(state: GmsAutoHeartbeatUiState): String = when (state.consentVersion) {
-    3 -> "服务、App 或手机重启后，实际保护与 Shizuku 就绪且安全核验通过才接续；每次重新等待至少15分钟。"
-    2 -> "旧授权仅允许同次开机内安全接续；重启手机后需重新确认，旧授权不自动升级。"
-    1 -> "旧授权不允许冷进程或手机重启后自动接续；需重新确认。"
-    else -> "新确认可允许手机重启后安全接续；需实际保护与 Shizuku 就绪。休眠可能延后。"
+    3 -> "Sau khi dịch vụ, ứng dụng hoặc máy khởi động lại, chỉ nối lại khi phần bảo vệ và Shizuku sẵn sàng và đạt kiểm tra an toàn; mỗi lần chờ lại ít nhất 15 phút."
+    2 -> "Quyền cũ chỉ cho nối lại trong cùng một lần mở máy; sau khi khởi động lại máy cần xác nhận lại, quyền cũ không tự nâng cấp."
+    1 -> "Quyền cũ không cho tự nối lại sau khi ứng dụng hoặc máy khởi động lại; cần xác nhận lại."
+    else -> "Xác nhận mới cho phép nối lại sau khi khởi động lại máy; cần phần bảo vệ và Shizuku sẵn sàng. Có thể trễ khi máy ngủ."
 }
 
 @Composable
@@ -35,28 +35,28 @@ internal fun GmsAutoHeartbeatControls(state: GmsAutoHeartbeatUiState, hostReady:
     onEnable: () -> Unit, onDisable: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("低频心跳", style = MaterialTheme.typography.titleSmall)
+            Text("Heartbeat định kỳ", style = MaterialTheme.typography.titleSmall)
             Text(gmsAutoHeartbeatHeadline(state), style = MaterialTheme.typography.bodySmall)
         }
         Switch(checked = state.configured,
             onCheckedChange = { if (it) onEnable() else onDisable() },
             enabled = !state.stopPending && (state.configured || (hostReady && !state.busy)),
-            modifier = Modifier.semantics { contentDescription = "低频心跳开关" })
+            modifier = Modifier.semantics { contentDescription = "Công tắc heartbeat định kỳ" })
     }
     Text(state.detail, style = MaterialTheme.typography.bodySmall)
     Text(gmsAutoHeartbeatScopeText(state),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (!hostReady && !state.configured) Text("需先开启自动保护并连接 Shizuku。",
+    if (!hostReady && !state.configured) Text("Cần bật tự động bảo vệ và kết nối Shizuku trước.",
         style = MaterialTheme.typography.bodySmall)
     if (state.requiresConfirmation && !state.stopPending && !state.busy && hostReady)
-        TextButton(onClick = onEnable) { Text("重新确认心跳") }
+        TextButton(onClick = onEnable) { Text("Xác nhận lại heartbeat") }
 }
 
 @Composable
 internal fun GmsAutoHeartbeatConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(onDismissRequest = onDismiss,
-        title = { Text("启用低频心跳？") },
-        text = { Text("允许 Guardian 保存新的心跳授权，在服务、App 或手机重启后接续。需实际自动保护与外置 Shizuku 已就绪、GMS 安装身份一致且安全核验通过；Guardian 不会启动 Shizuku。每次新会话重新等待至少15分钟，休眠可能延后，不保证连接修复或通知送达。结果不明、未结算或停止未确认的旧操作仍阻断接续，不重发。") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("确认开启心跳") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+        title = { Text("Bật heartbeat định kỳ?") },
+        text = { Text("Cho phép Guardian lưu quyền heartbeat mới để nối lại sau khi dịch vụ, ứng dụng hoặc máy khởi động lại. Cần phần tự động bảo vệ và Shizuku sẵn sàng, nhận dạng bản cài GMS khớp và đạt kiểm tra an toàn; Guardian không tự khởi động Shizuku. Mỗi phiên mới chờ lại ít nhất 15 phút, có thể trễ khi máy ngủ, không đảm bảo sửa được kết nối hay thông báo sẽ về. Thao tác cũ chưa rõ kết quả, chưa kết thúc hoặc chưa xác nhận dừng vẫn chặn việc nối lại và không được gửi lại.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Bật heartbeat") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } })
 }

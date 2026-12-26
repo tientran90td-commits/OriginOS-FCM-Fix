@@ -49,22 +49,22 @@ internal fun AppUpdateControls(model: AppUpdateViewModel = viewModel()) {
             }
         }) {
             Text(when (state.phase) {
-                AppUpdatePhase.CHECKING -> "正在检查…"
-                AppUpdatePhase.AVAILABLE -> "更新至 ${state.update?.version}"
-                AppUpdatePhase.DOWNLOADING -> "下载中 ${state.percent}%"
-                AppUpdatePhase.READY -> "安装更新"
-                AppUpdatePhase.PREPARING_INSTALL -> "正在校验…"
-                AppUpdatePhase.INSTALLING -> "正在安装…"
-                else -> "检查更新"
+                AppUpdatePhase.CHECKING -> "Đang tìm…"
+                AppUpdatePhase.AVAILABLE -> "Cập nhật lên ${state.update?.version}"
+                AppUpdatePhase.DOWNLOADING -> "Đang tải ${state.percent}%"
+                AppUpdatePhase.READY -> "Cài bản mới"
+                AppUpdatePhase.PREPARING_INSTALL -> "Đang xác minh…"
+                AppUpdatePhase.INSTALLING -> "Đang cài…"
+                else -> "Tìm bản mới"
             })
         }
         state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
     if (confirmDownload && state.phase == AppUpdatePhase.AVAILABLE) AlertDialog(
-        onDismissRequest = { confirmDownload = false }, title = { Text("更新 Guardian") },
-        text = { Text("下载并安装 ${state.update?.version}？现有设置将保留。") },
-        confirmButton = { TextButton(onClick = { confirmDownload = false; model.download() }) { Text("下载更新") } },
-        dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("取消") } },
+        onDismissRequest = { confirmDownload = false }, title = { Text("Cập nhật Guardian") },
+        text = { Text("Tải và cài bản ${state.update?.version}? Các thiết lập hiện có sẽ được giữ.") },
+        confirmButton = { TextButton(onClick = { confirmDownload = false; model.download() }) { Text("Tải về") } },
+        dismissButton = { TextButton(onClick = { confirmDownload = false }) { Text("Hủy") } },
     )
 }

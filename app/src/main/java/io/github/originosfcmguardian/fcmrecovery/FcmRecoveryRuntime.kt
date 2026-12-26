@@ -150,7 +150,7 @@ object FcmRecoveryRuntime {
         enabled.set(false); authorityLive?.set(false)
         episodeCoverageGap()
         mutable.update { it.copy(storageBlocked = true, busy = false,
-            detail = "恢复记录无法安全读取或保存；已暂停，不会重发。") }
+            detail = "Không đọc hoặc lưu được bản ghi khôi phục một cách an toàn; đã tạm dừng, sẽ không gửi lại.") }
     }
     private fun event(action: FcmRecoveryEventAction, sample: GmsConnectionObservation.Sample? = null,
         authorized: Boolean = false, result: FcmRecoveryResult? = null, unknown: GmsUnknown? = null) = FcmRecoveryEvent(
@@ -242,10 +242,10 @@ object FcmRecoveryRuntime {
         if (migrationPrepared || !AutomaticProtectionRuntime.localExecutionAllowed(context)) return
         val storage = prepare(context)
         revokeConfiguration()
-        mutable.update { it.copy(configured = false, detail = "FCM 恢复已停止，正在保存关闭状态。") }
+        mutable.update { it.copy(configured = false, detail = "Đã dừng khôi phục FCM, đang lưu trạng thái tắt.") }
         // The durable OFF barrier is synchronous: process death cannot restore an older ON backup.
         runCatching { storage.disable() }.onSuccess {
-            record(event(FcmRecoveryEventAction.CONSENT_OFF)); publish(storage.read(), "FCM 恢复已关闭；已派发操作可能完成。")
+            record(event(FcmRecoveryEventAction.CONSENT_OFF)); publish(storage.read(), "Đã tắt khôi phục FCM; thao tác đã gửi đi có thể vẫn hoàn tất.")
         }.onFailure { blocked() }
     }
     suspend fun confirm(context: Context): Boolean {
@@ -267,7 +267,7 @@ object FcmRecoveryRuntime {
                     configurationCommitted(saved)
                 }
                 record(event(FcmRecoveryEventAction.CONSENT_ON, sample, true))
-                publish(storage.read(), "恢复已开启。服务缺失时尝试一次，确认持续断开时逐步延长重试间隔。")
+                publish(storage.read(), "Đã bật khôi phục. Thử một lần khi thiếu dịch vụ; nếu vẫn mất kết nối thì thử lại với khoảng cách dài dần.")
                 true
             } finally { remote.retireObservationSession() }
         } } catch (_: Throwable) { blocked(); false }
@@ -367,16 +367,16 @@ object FcmRecoveryRuntime {
                         episodeEvidence { it.requestCompleted(event, correlation) }
                     override fun bindingChanged(sample: GmsConnectionObservation.Sample, saved: FcmRecoverySnapshot) {
                         publish(saved, if (sample.signerSha256 != FcmRecoveryPolicy.SIGNER)
-                            "当前 GMS 签名未通过核验，恢复已暂停。"
-                            else "开机状态或 Google Play 服务已变化，正在核验已有授权。",
+                            "Chữ ký GMS hiện tại không đạt kiểm tra, đã tạm dừng khôi phục."
+                            else "Trạng thái khởi động máy hoặc Dịch vụ Google Play đã thay đổi, đang kiểm tra quyền đã cấp.",
                             sample.signerSha256 == FcmRecoveryPolicy.SIGNER)
                     }
                     override fun finished(saved: FcmRecoverySnapshot, result: FcmRecoveryResult, connected: Boolean) {
                         publish(saved, when {
-                            connected -> "随后观察到 FCM 已连接，通知送达情况请在应用中确认。"
-                            result.status == FcmRecoveryStatus.UNKNOWN -> "上次请求结果不明，已暂停重试。"
-                            result.operation == FcmRecoveryOperation.PRESENT_DISCONNECTED_MCS -> "仍在观察连接，持续断开时逐步延长重试间隔。"
-                            else -> "已处理本次服务缺失，等待连接恢复。"
+                            connected -> "Sau đó thấy FCM đã kết nối, hãy xem trong ứng dụng để biết thông báo có về không."
+                            result.status == FcmRecoveryStatus.UNKNOWN -> "Chưa rõ kết quả yêu cầu lần trước, đã tạm dừng thử lại."
+                            result.operation == FcmRecoveryOperation.PRESENT_DISCONNECTED_MCS -> "Vẫn đang theo dõi kết nối, nếu tiếp tục mất thì thử lại với khoảng cách dài dần."
+                            else -> "Đã xử lý lần thiếu dịch vụ này, chờ kết nối trở lại."
                         })
                     }
                 }).run()

@@ -74,7 +74,7 @@ internal class StoppedRecoveryJournal(private val storage: RecoveryJournalStorag
     private fun prepare(identity: SelectedTargetIdentity, baseline: StoppedTargetObservation.Known,
         consent: AutomaticRecoveryConsent?): StoppedRecoveryRecord {
         val state = read()
-        check(state.latest?.requiresReconcile != true) { "先只读复检上次待确认操作" }
+        check(state.latest?.requiresReconcile != true) { "Hãy kiểm tra lại thao tác đang chờ xác nhận lần trước đã" }
         check(baseline.identity == identity && baseline.stopped && baseline.hasVerifiedPackageUid)
         check(if (consent?.version == 4 || identity.packageName != "org.telegram.messenger") baseline.qualifiedRecipient else true)
         check(consent == null || consent.version == 4 || identity.packageName == "org.telegram.messenger")
@@ -104,14 +104,14 @@ internal class StoppedRecoveryJournal(private val storage: RecoveryJournalStorag
         record
     }
     private fun read(): RecoveryJournalState {
-        check(!poisoned) { "恢复记录提交不确定，禁止写入" }
+        check(!poisoned) { "Không chắc bản ghi khôi phục đã lưu, đã chặn ghi thêm" }
         return storage.read()?.let(RecoveryJournalCodec::decode) ?: RecoveryJournalState()
     }
     private fun commit(state: RecoveryJournalState) {
         val bytes = RecoveryJournalCodec.encode(state)
         try {
             storage.write(bytes)
-            check(storage.read()?.contentEquals(bytes) == true) { "恢复记录写入后核验失败" }
+            check(storage.read()?.contentEquals(bytes) == true) { "Kiểm tra sau khi lưu bản ghi khôi phục bị lỗi" }
         } catch (failure: Throwable) {
             poisoned = true
             runCatching { storage.markUncertain() }
@@ -145,7 +145,7 @@ internal object RecoveryJournalCodec {
             val high = input.readLong(); require(high >= 0)
             val record = if (!input.readBoolean()) null else {
                 val id = input.readLong()
-                val identities = TargetSelectionCodec.decode(input.readUTF()) as? TargetSelectionDecodeResult.Valid ?: error("身份记录损坏")
+                val identities = TargetSelectionCodec.decode(input.readUTF()) as? TargetSelectionDecodeResult.Valid ?: error("Bản ghi nhận dạng bị hỏng")
                 var r = StoppedRecoveryRecord(id, identities.values.single(), input.readLong(), input.readLong(), input.readUTF(), input.readInt(),
                     input.readBoolean(), input.readBoolean(), input.readBoolean(), StoppedRecoveryStage.valueOf(input.readUTF()),
                     input.readUTF().let { if (it.isEmpty()) null else StoppedRecoveryOutcome.valueOf(it) }, input.readUTF())
@@ -185,8 +185,8 @@ internal object AndroidRecoveryJournal {
         val uncertain = File(base.path + ".blocked")
         val storage = object : RecoveryJournalStorage {
             override fun read(): ByteArray? {
-                if (uncertain.exists()) throw IOException("恢复记录提交不确定，禁止写入")
-                if (File(base.path + ".bak").exists() || File(base.path + ".new").exists()) throw IOException("恢复记录未完整提交，禁止写入")
+                if (uncertain.exists()) throw IOException("Không chắc bản ghi khôi phục đã lưu, đã chặn ghi thêm")
+                if (File(base.path + ".bak").exists() || File(base.path + ".new").exists()) throw IOException("Bản ghi khôi phục chưa lưu trọn vẹn, đã chặn ghi thêm")
                 if (!base.exists()) return null
                 return atomic.openRead().use { input ->
                     val length = input.channel.size()

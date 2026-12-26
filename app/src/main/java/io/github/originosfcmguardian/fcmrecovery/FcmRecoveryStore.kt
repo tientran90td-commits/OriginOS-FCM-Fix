@@ -22,7 +22,7 @@ data class FcmRecoveryEvent(val atMillis: Long, val elapsedMillis: Long, val act
 }
 data class FcmRecoveryUiState(val configured: Boolean = false, val busy: Boolean = false,
     val storageBlocked: Boolean = false, val requiresConfirmation: Boolean = false,
-    val detail: String = "尚未开启。服务缺失时尝试一次，持续断开时逐步延长重试间隔。通知送达取决于网络和应用。",
+    val detail: String = "Chưa bật. Thử một lần khi thiếu dịch vụ; nếu vẫn mất kết nối thì thử lại với khoảng cách dài dần. Thông báo có về hay không còn tùy mạng và ứng dụng.",
     val events: List<FcmRecoveryEvent> = emptyList(),
     val episodesSnapshot: FcmRecoveryEpisodeSnapshot = FcmRecoveryEpisodeSnapshot(),
     val reconnectAttempts: List<FcmReconnectAttempt> = emptyList(), val reconnectedAtMillis: Long? = null)

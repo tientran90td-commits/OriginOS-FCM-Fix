@@ -17,7 +17,7 @@ class AppRecheckPresentationTest {
                 stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.UNKNOWN, 10, failure))
             val result = appRecheckResult(target, false)
             assertEquals(TargetStatusTone.UNCERTAIN, result.tone)
-            org.junit.Assert.assertTrue(result.text.contains("重试"))
+            org.junit.Assert.assertTrue(result.text.contains("Thử lại"))
             assertFalse(result.text.contains("复检中"))
         }
     }
@@ -29,7 +29,7 @@ class AppRecheckPresentationTest {
             val current = target.copy(stoppedSnapshot = TargetStoppedSnapshot(status, 10))
             val wake = targetWakePresentation(current)
             val result = appRecheckResult(current, false)
-            assertEquals("复检结果：${wake.text}", result.text)
+            assertEquals("Kết quả: ${wake.text}", result.text)
             assertEquals(wake.tone, result.tone)
             assertFalse(result.text.contains("通知已送达"))
         }
@@ -37,8 +37,8 @@ class AppRecheckPresentationTest {
 
     @Test fun inFlightOrMissingTargetNeverDisplaysAnOldHealthyResult() {
         val healthy = target.copy(stoppedSnapshot = TargetStoppedSnapshot(TargetStoppedStatus.NOT_STOPPED, 10))
-        assertEquals(TargetStatusPresentation("正在复检…", TargetStatusTone.NEUTRAL), appRecheckResult(healthy, true))
-        assertEquals(TargetStatusPresentation("应用状态不可用", TargetStatusTone.UNCERTAIN), appRecheckResult(null, false))
+        assertEquals(TargetStatusPresentation("Đang kiểm tra…", TargetStatusTone.NEUTRAL), appRecheckResult(healthy, true))
+        assertEquals(TargetStatusPresentation("Chưa có trạng thái ứng dụng", TargetStatusTone.UNCERTAIN), appRecheckResult(null, false))
     }
 
     @Test fun changedIdentityOverridesEvenAnApparentlyClearFlag() {

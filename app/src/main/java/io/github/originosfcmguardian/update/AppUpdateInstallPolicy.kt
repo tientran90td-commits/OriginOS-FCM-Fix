@@ -8,14 +8,14 @@ internal data class UpdateInstallDecision(val phase: AppUpdatePhase, val launch:
 internal fun updateInstallDecision(apkValid: Boolean, permissionGranted: Boolean,
     allowPermissionRequest: Boolean): UpdateInstallDecision = when {
     !apkValid -> UpdateInstallDecision(AppUpdatePhase.AVAILABLE, UpdateInstallLaunch.NONE,
-        "更新校验失败，请重新下载")
+        "Xác minh bản cập nhật bị lỗi, hãy tải lại")
     permissionGranted -> UpdateInstallDecision(AppUpdatePhase.INSTALLING, UpdateInstallLaunch.INSTALLER)
     allowPermissionRequest -> UpdateInstallDecision(AppUpdatePhase.READY, UpdateInstallLaunch.SOURCE_PERMISSION,
-        "请允许安装更新")
-    else -> UpdateInstallDecision(AppUpdatePhase.READY, UpdateInstallLaunch.NONE, "请允许安装更新")
+        "Hãy cho phép cài bản cập nhật")
+    else -> UpdateInstallDecision(AppUpdatePhase.READY, UpdateInstallLaunch.NONE, "Hãy cho phép cài bản cập nhật")
 }
 
 /** Cancellation can be retried. A delayed installer result cannot reset a newer check/download. */
 internal fun updateInstallerReturned(state: AppUpdateUiState): AppUpdateUiState =
     if (state.phase == AppUpdatePhase.INSTALLING) state.copy(phase = AppUpdatePhase.READY,
-        message = "若未安装，可重试", launch = null) else state
+        message = "Nếu chưa cài được, có thể thử lại", launch = null) else state

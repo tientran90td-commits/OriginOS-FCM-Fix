@@ -11,11 +11,11 @@ data class TargetStoppedSnapshot(
     val readFailure: TargetStoppedReadFailure? = null,
 ) {
     val detail: String get() = when (status) {
-        TargetStoppedStatus.NOT_CHECKED -> "尚未读取应用停止标记；点击复检读取"
-        TargetStoppedStatus.STOPPED -> "读取时设置了停止标记，可能限制后台接收。若希望恢复接收，可使用下方已支持的恢复入口；不支持时可自行从桌面打开应用，再返回复检。若是主动停止，请保持原选择。解除标记不保证推送恢复，也不要求常驻或定期打开。"
-        TargetStoppedStatus.NOT_STOPPED -> "读取时未设置停止标记；不代表应用有后台进程或推送正常"
-        TargetStoppedStatus.UNKNOWN -> "停止标记未知：应用不可见、读取失败或身份无法验证；不能视为未停止"
-        TargetStoppedStatus.IDENTITY_CHANGED -> "应用身份已变化；停止标记结果已丢弃，请重新选择"
+        TargetStoppedStatus.NOT_CHECKED -> "Chưa đọc trạng thái buộc dừng của ứng dụng; bấm Kiểm tra lại để đọc"
+        TargetStoppedStatus.STOPPED -> "Lúc đọc, ứng dụng đang bị buộc dừng nên có thể không nhận được thông báo khi chạy nền. Muốn nhận lại, hãy dùng nút khôi phục bên dưới nếu có; nếu không, hãy tự mở ứng dụng từ màn hình chính rồi quay lại kiểm tra. Nếu bạn cố ý dừng ứng dụng thì cứ giữ nguyên. Gỡ trạng thái này không đảm bảo thông báo sẽ về, và cũng không cần mở ứng dụng thường xuyên."
+        TargetStoppedStatus.NOT_STOPPED -> "Lúc đọc, ứng dụng không bị buộc dừng; điều này không có nghĩa là ứng dụng đang chạy nền hay thông báo vẫn bình thường"
+        TargetStoppedStatus.UNKNOWN -> "Chưa rõ trạng thái buộc dừng: không thấy ứng dụng, đọc lỗi hoặc không xác minh được nhận dạng; không thể coi là chưa bị dừng"
+        TargetStoppedStatus.IDENTITY_CHANGED -> "Nhận dạng ứng dụng đã thay đổi; đã bỏ kết quả buộc dừng cũ, hãy chọn lại"
     }
 }
 

@@ -106,7 +106,7 @@ fun HomeScreen(
     onDismissFcmProtection: () -> Unit = {},
     onDisableFcmProtection: () -> Unit = {},
     onRequestAddGuardianTile: ((String) -> Unit) -> Unit = { result ->
-        result("下拉控制中心，进入编辑，将“推送保护”拖到常用区域。")
+        result("Kéo Trung tâm điều khiển xuống, vào chỉnh sửa, rồi kéo ô “Bảo vệ thông báo” vào khu vực hay dùng.")
     },
     onCheckVisibleApp: (SelectedTargetIdentity) -> Unit = { onCheckTarget(it.packageName) },
     onRecheckSelectedApps: () -> Unit = {},
@@ -158,13 +158,13 @@ fun HomeScreen(
                     }
                     Column {
                         Text(when (destination) {
-                            "apps" -> "应用"
-                            "settings" -> "设置"
+                            "apps" -> "Ứng dụng"
+                            "settings" -> "Cài đặt"
                             else -> "Guardian"
                         }, modifier = Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (destination == "home") Text("OriginOS 后台管理",
+                        if (destination == "home") Text("Quản lý chạy nền OriginOS",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -174,7 +174,7 @@ fun HomeScreen(
             navigationIcon = {
                 if (secondaryDestination != null) TextButton(onClick = {
                     secondaryDestination = null
-                }) { Text("返回") }
+                }) { Text("Quay lại") }
             },
             actions = {
                 if (secondaryDestination == null) TextButton(onClick = {
@@ -191,12 +191,12 @@ fun HomeScreen(
                     tonalElevation = 0.dp) {
                     NavigationBarItem(selected = primaryTab == "home" && secondaryDestination == null,
                         onClick = { primaryTab = "home"; secondaryDestination = null },
-                        icon = { NavigationGlyph(home = true) }, label = { Text("主页") },
-                        modifier = Modifier.semantics { contentDescription = "主页标签" })
+                        icon = { NavigationGlyph(home = true) }, label = { Text("Trang chủ") },
+                        modifier = Modifier.semantics { contentDescription = "Thẻ Trang chủ" })
                     NavigationBarItem(selected = primaryTab == "apps" && secondaryDestination == null,
                         onClick = { primaryTab = "apps"; secondaryDestination = null },
-                        icon = { NavigationGlyph(home = false) }, label = { Text("应用") },
-                        modifier = Modifier.semantics { contentDescription = "应用标签" })
+                        icon = { NavigationGlyph(home = false) }, label = { Text("Ứng dụng") },
+                        modifier = Modifier.semantics { contentDescription = "Thẻ Ứng dụng" })
                 }
             }
         },
@@ -224,7 +224,7 @@ fun HomeScreen(
             }
 
             if (destination == "settings") {
-            StatusCard("工作模式") {
+            StatusCard("Chế độ hoạt động") {
                 ShizukuWorkModeContent(state.shizuku, onShizukuAction, onRefreshShizuku,
                     onOpenShizuku, onNoTouch = { showNoTouchProtection = true })
             }
@@ -262,20 +262,20 @@ fun HomeScreen(
         var selectionSearch by rememberSaveable { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = onDismissTargetSelection,
-            title = { Text("选择关注应用") },
+            title = { Text("Chọn ứng dụng cần theo dõi") },
             text = {
                 Column(
                     modifier = Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     OutlinedTextField(value = selectionSearch, onValueChange = { selectionSearch = it },
-                        modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("搜索可选应用") })
-                    if (state.targetSelection.loading) Text("正在读取可启动应用…")
+                        modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Tìm ứng dụng") })
+                    if (state.targetSelection.loading) Text("Đang đọc các ứng dụng mở được…")
                     val candidates = state.targetSelection.candidates.filter {
                         it.label.contains(selectionSearch.trim(), ignoreCase = true) ||
                             it.packageName.contains(selectionSearch.trim(), ignoreCase = true)
                     }
-                    if (!state.targetSelection.loading && candidates.isEmpty()) Text("没有匹配的应用")
+                    if (!state.targetSelection.loading && candidates.isEmpty()) Text("Không tìm thấy ứng dụng")
                     candidates.forEach { candidate ->
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Checkbox(
@@ -295,7 +295,7 @@ fun HomeScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = onDismissTargetSelection) { Text("完成") }
+                TextButton(onClick = onDismissTargetSelection) { Text("Xong") }
             },
         )
     }
@@ -308,11 +308,11 @@ internal fun NoTouchProtectionDialog(onDismiss: () -> Unit,
     var message by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("无感保活") },
+        title = { Text("Tự giữ bảo vệ") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("将“推送保护”添加到控制中心，下拉显示时可恢复意外中断的保护。")
-                Text("请保持 Shizuku 和 FCM 推送保护开启。手动关闭保护后不会自动开启。")
+                Text("Thêm ô “Bảo vệ thông báo” vào Trung tâm điều khiển; mỗi lần kéo xuống, ô này có thể bật lại bảo vệ nếu bị ngắt bất ngờ.")
+                Text("Hãy giữ Shizuku và Bảo vệ thông báo FCM luôn bật. Nếu bạn tự tắt bảo vệ, ứng dụng sẽ không tự bật lại.")
                 message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         },
@@ -320,9 +320,9 @@ internal fun NoTouchProtectionDialog(onDismiss: () -> Unit,
             Button(enabled = !additionPending, shape = MaterialTheme.shapes.small, onClick = {
                 additionPending = true
                 onRequestAddTile { additionPending = false; message = it }
-            }) { Text(if (additionPending) "等待系统确认…" else "添加磁贴") }
+            }) { Text(if (additionPending) "Chờ hệ thống xác nhận…" else "Thêm ô") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("关闭") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Đóng") } },
     )
 }
 
@@ -356,7 +356,7 @@ internal fun SelectedTargetDetails(
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(target.label, fontWeight = FontWeight.SemiBold)
                 automaticStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                if (automaticControls == null) Text("仅检查与设置引导", style = MaterialTheme.typography.bodySmall)
+                if (automaticControls == null) Text("Chỉ kiểm tra và hướng dẫn cài đặt", style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).background(wake.tone.color(), CircleShape))
                     Text(wake.text, color = wake.tone.color(), style = MaterialTheme.typography.bodySmall)
@@ -364,8 +364,8 @@ internal fun SelectedTargetDetails(
             }
             automaticToggle?.invoke()
             TextButton(onClick = { expanded = !expanded },
-                modifier = Modifier.semantics { contentDescription = "${target.label}详情" }) {
-                Text(if (expanded) "收起" else "详情")
+                modifier = Modifier.semantics { contentDescription = "${target.label}Chi tiết" }) {
+                Text(if (expanded) "Thu gọn" else "Chi tiết")
             }
         }
         }
@@ -373,14 +373,14 @@ internal fun SelectedTargetDetails(
     if (!showHeader) Text(wake.text, color = wake.tone.color(), style = MaterialTheme.typography.bodySmall)
     Text(target.identity.packageName, style = MaterialTheme.typography.bodySmall)
     confirmedCounts?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-    if (automaticControls == null) Text("此应用目前仅支持只读检查与设置引导。", style = MaterialTheme.typography.bodySmall)
+    if (automaticControls == null) Text("Ứng dụng này hiện chỉ hỗ trợ kiểm tra và hướng dẫn cài đặt.", style = MaterialTheme.typography.bodySmall)
     automaticControls?.invoke()
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = onCheck, enabled = !checking && !recovering && !detectionBusy) {
-            Text(if (checking) "复检中…" else "复检")
+            Text(if (checking) "Đang kiểm tra…" else "kiểm tra lại")
         }
-        OutlinedButton(onClick = onSettings) { Text("系统设置") }
-        TextButton(onClick = onRemove) { Text("移除") }
+        OutlinedButton(onClick = onSettings) { Text("Cài đặt hệ thống") }
+        TextButton(onClick = onRemove) { Text("Bỏ") }
     }
     StoppedRecoveryAction(stoppedRecoveryActionPresentation(target, recovery, recoveryEligible), onRequestRecovery)
     if (recovery.recordIdentity == target.identity) {
@@ -399,7 +399,7 @@ private fun HomeOverview(state: HomeUiState,
     ShizukuHomeCard(state.shizuku, onSettings, onShizukuAction)
     PushProtectionCard(state, onEnableMaster, onDisableMaster, onReconcile)
     RecoveryCountsCard(state)
-    StatusCard("关于") {
+    StatusCard("Giới thiệu") {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth < 280.dp || LocalDensity.current.fontScale > 1.3f) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -455,15 +455,15 @@ private fun ShizukuHomeCard(state: io.github.originosfcmguardian.privileged.Shiz
                             colors.error else colors.onSurfaceVariant)
                 }
                 OutlinedButton(onClick = onSettings, shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.semantics { contentDescription = "连接与后台设置" },
+                    modifier = Modifier.semantics { contentDescription = "Cài đặt kết nối và chạy nền" },
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text("设置", style = MaterialTheme.typography.labelMedium)
+                    Text("Cài đặt", style = MaterialTheme.typography.labelMedium)
                 }
             }
             if (!ready) {
                 Text(when (state.status) {
                     ShizukuStatus.PERMISSION_REQUIRED -> if (state.authorizationBlocked)
-                        "请在 Shizuku 中允许 Guardian。" else "请授权 Guardian 使用 Shizuku。"
+                        "Hãy cho phép Guardian trong Shizuku." else "Hãy cấp quyền cho Guardian dùng Shizuku."
                     else -> presentation.summary
                 }, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 presentation.actionLabel?.let { label -> Button(onClick = onAction) { Text(label) } }
@@ -474,21 +474,21 @@ private fun ShizukuHomeCard(state: io.github.originosfcmguardian.privileged.Shiz
 
 @Composable
 private fun RecoveryCountsCard(state: HomeUiState) {
-    StatusCard("解除停止限制") {
+    StatusCard("Gỡ trạng thái buộc dừng") {
         val counts = state.recoveryCounts
         if (counts.available) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(counts.byIdentity.values.sumOf { it.today }.toString(), style = MaterialTheme.typography.headlineMedium)
-                    Text("今日", style = MaterialTheme.typography.labelMedium)
+                    Text("Hôm nay", style = MaterialTheme.typography.labelMedium)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(counts.byIdentity.values.sumOf { it.week }.toString(), style = MaterialTheme.typography.headlineMedium)
-                    Text("本周", style = MaterialTheme.typography.labelMedium)
+                    Text("Tuần này", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
-        if (!counts.available) Text("统计暂不可用", style = MaterialTheme.typography.bodySmall)
+        if (!counts.available) Text("Tạm thời chưa có số liệu", style = MaterialTheme.typography.bodySmall)
         else Text(recoveryCountsSnapshotText(counts.calculatedAtMillis, counts.zoneId),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -539,22 +539,22 @@ private fun StatusCard(title: String, attention: Boolean = false, emphasis: Bool
 }
 
 private fun ShizukuStatus.label(): String = when (this) {
-    ShizukuStatus.NOT_INSTALLED -> "未安装"
-    ShizukuStatus.NOT_RUNNING -> "未启动"
-    ShizukuStatus.PERMISSION_REQUIRED -> "待授权"
-    ShizukuStatus.READY_SHELL -> "已授权 · shell 就绪"
-    ShizukuStatus.READY_ROOT -> "Root 模式（不支持）"
-    ShizukuStatus.ERROR -> "错误"
+    ShizukuStatus.NOT_INSTALLED -> "Chưa cài"
+    ShizukuStatus.NOT_RUNNING -> "Chưa khởi động"
+    ShizukuStatus.PERMISSION_REQUIRED -> "Chờ cấp quyền"
+    ShizukuStatus.READY_SHELL -> "Đã cấp quyền · shell sẵn sàng"
+    ShizukuStatus.READY_ROOT -> "Chế độ Root (không hỗ trợ)"
+    ShizukuStatus.ERROR -> "Lỗi"
 }
 
 private fun TargetAutostartStatus.label(): String = when (this) {
-    TargetAutostartStatus.NOT_CHECKED -> "尚未检查"
-    TargetAutostartStatus.CHECKING -> "正在检查"
-    TargetAutostartStatus.ALLOWED -> "已允许"
-    TargetAutostartStatus.NEEDS_USER_ACTION -> "未允许"
-    TargetAutostartStatus.UNKNOWN -> "未知"
-    TargetAutostartStatus.IDENTITY_CHANGED -> "应用身份已变化"
-    TargetAutostartStatus.UNAVAILABLE -> "暂不可读取"
+    TargetAutostartStatus.NOT_CHECKED -> "Chưa kiểm tra"
+    TargetAutostartStatus.CHECKING -> "Đang kiểm tra"
+    TargetAutostartStatus.ALLOWED -> "Đã cho phép"
+    TargetAutostartStatus.NEEDS_USER_ACTION -> "Chưa cho phép"
+    TargetAutostartStatus.UNKNOWN -> "chưa rõ"
+    TargetAutostartStatus.IDENTITY_CHANGED -> "Nhận dạng ứng dụng đã thay đổi"
+    TargetAutostartStatus.UNAVAILABLE -> "Tạm thời không đọc được"
 }
 
 internal fun formatRecordTime(epochMillis: Long): String =

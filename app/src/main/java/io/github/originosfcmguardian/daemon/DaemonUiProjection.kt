@@ -71,12 +71,12 @@ internal object DaemonUiProjection {
         val reconcile = stopPending || journal.isFailure || latest?.requiresReconcile == true ||
             coherent && status?.status == DaemonOwnerStatus.PENDING_RECOVERY
         val detail = when {
-            !configurationAvailable -> "保护配置暂不可用"
-            stopPending -> "关闭或恢复结果待确认"
-            !master -> "自动保护未开启"
-            reconcile -> "恢复结果待确认"
+            !configurationAvailable -> "Tạm thời không đọc được cấu hình bảo vệ"
+            stopPending -> "Đang chờ xác nhận kết quả tắt hoặc khôi phục"
+            !master -> "Chưa bật tự động bảo vệ"
+            reconcile -> "Đang chờ xác nhận kết quả khôi phục"
             !ready -> hostDetail(status, coherent)
-            else -> "保护已开启"
+            else -> "Đang bảo vệ"
         }
         val automatic = AutomaticProtectionState(
             enabled = ready && !reconcile, detail = detail,
@@ -95,7 +95,7 @@ internal object DaemonUiProjection {
                     enabled = ready && !reconcile && authorized, configuredSelection = true,
                     waitingForPrivilege = authorized && !ready && !reconcile,
                     needsReconfirmation = invalid,
-                    detail = if (invalid) "应用已变化，请重新选择" else detail,
+                    detail = if (invalid) "Ứng dụng đã thay đổi, hãy chọn lại" else detail,
                     lastCheckedAtMillis = ownRecord?.baselineAtMillis,
                     lastOutcome = ownRecord?.outcome?.name)
             })
@@ -146,20 +146,20 @@ internal object DaemonUiProjection {
         val blocked = interrupted || result.isFailure || fcm.storageBlocked
         return FcmRecoveryUiState(configured = saved?.configured == true && root.bytes(DaemonDomainRole.FCM_RECOVERY_HALT) == null,
             storageBlocked = blocked, requiresConfirmation = fcm.requiresConfirmation || blocked,
-            detail = if (blocked) "恢复记录异常，已暂停" else fcm.detail,
+            detail = if (blocked) "Bản ghi khôi phục bất thường, đã tạm dừng" else fcm.detail,
             events = saved?.events.orEmpty(), episodesSnapshot = result.getOrNull()?.second ?: FcmRecoveryEpisodeSnapshot(),
             reconnectAttempts = saved?.reconnect?.attempts.orEmpty(), reconnectedAtMillis = saved?.reconnect?.connectedAtMillis)
     }
 
     private fun hostDetail(status: DaemonAppStatus?, coherent: Boolean): String = when {
-        status == null || !coherent -> "保护状态暂不可用"
-        status.closing || status.released -> "保护已停止"
+        status == null || !coherent -> "Tạm thời chưa đọc được trạng thái bảo vệ"
+        status.closing || status.released -> "Đã dừng bảo vệ"
         else -> when (status.status) {
-            DaemonOwnerStatus.FAULT -> "保护异常，请重试"
-            DaemonOwnerStatus.PENDING_RECOVERY -> "恢复结果待确认"
-            DaemonOwnerStatus.OFF -> "等待启动"
-            DaemonOwnerStatus.PREPARED, DaemonOwnerStatus.UNRECONCILED -> "等待启动"
-            DaemonOwnerStatus.ACTIVE -> "等待 Shizuku 就绪"
+            DaemonOwnerStatus.FAULT -> "Bảo vệ gặp lỗi, hãy thử lại"
+            DaemonOwnerStatus.PENDING_RECOVERY -> "Đang chờ xác nhận kết quả khôi phục"
+            DaemonOwnerStatus.OFF -> "Đang chờ khởi động"
+            DaemonOwnerStatus.PREPARED, DaemonOwnerStatus.UNRECONCILED -> "Đang chờ khởi động"
+            DaemonOwnerStatus.ACTIVE -> "Đang chờ Shizuku sẵn sàng"
         }
     }
 
@@ -167,7 +167,7 @@ internal object DaemonUiProjection {
         configurationAvailable: Boolean, interrupted: Boolean, now: Long, zone: ZoneId): RecoveryCountsUiState {
         val bytes = root.bytes(DaemonDomainRole.RECOVERY_COUNTS)
         if (!configurationAvailable || interrupted || bytes == null || root.bytes(DaemonDomainRole.COUNTS_UNAVAILABLE) != null)
-            return RecoveryCountsUiState(detail = "统计暂不可用")
+            return RecoveryCountsUiState(detail = "Tạm thời chưa có số liệu")
         // snapshot() maintains clock/migration metadata. Its adapter is deliberately RAM-only.
         var memory = bytes.copyOf()
         val store = RecoveryCountsStore(object : RecoveryCountsStorage {
@@ -197,7 +197,7 @@ internal object DaemonUiProjection {
         val observation = status?.latestGmsObservation
         if (interrupted || read.isFailure) return FcmProtectionUiState(configured = configured, storageBlocked = true,
             maintenance = if (configured) FcmMaintenanceState.RECONFIRM else FcmMaintenanceState.OFF,
-            requiresConfirmation = configured, latestObservation = observation, detail = "记录异常，已暂停",
+            requiresConfirmation = configured, latestObservation = observation, detail = "Bản ghi bất thường, đã tạm dừng",
             issue = FcmProtectionIssue.STORAGE)
         val (consent, heartbeat, recovery) = read.getOrThrow()
         val pending = root.bytes(DaemonDomainRole.HEARTBEAT_PENDING) != null || heartbeat?.pendingAttempt != null ||
@@ -247,12 +247,12 @@ internal object DaemonUiProjection {
         return FcmProtectionUiState(configured = configured, requiresConfirmation = confirmation,
             maintenance = maintenance, recoveryReady = recoveryReady, latestObservation = observation, issue = issue,
             detail = when {
-                !configured -> "尚未开启"
+                !configured -> "Chưa bật"
                 issue != null -> issue.detail
-                !hostReady -> "请开启自动保护，并启动 Shizuku"
-                active -> "正在维护连接"
-                !fresh -> "连接状态暂不可用"
-                else -> "等待完整连接"
+                !hostReady -> "Hãy bật tự động bảo vệ và khởi động Shizuku"
+                active -> "Đang duy trì kết nối"
+                !fresh -> "Tạm thời chưa đọc được trạng thái kết nối"
+                else -> "Đang chờ kết nối đầy đủ"
             })
     }
 }

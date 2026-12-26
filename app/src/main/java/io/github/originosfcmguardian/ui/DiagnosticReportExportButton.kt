@@ -10,6 +10,6 @@ import androidx.compose.ui.Modifier
 @Composable
 internal fun DiagnosticReportExportButton(busy: Boolean, modifier: Modifier = Modifier, onExport: () -> Unit) {
     OutlinedButton(onClick = onExport, enabled = !busy, modifier = modifier, shape = MaterialTheme.shapes.small) {
-        Text(if (busy) "正在准备…" else "导出日志", style = MaterialTheme.typography.labelMedium)
+        Text(if (busy) "Đang chuẩn bị…" else "Xuất nhật ký", style = MaterialTheme.typography.labelMedium)
     }
 }

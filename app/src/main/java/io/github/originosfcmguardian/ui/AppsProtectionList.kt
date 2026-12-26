@@ -67,40 +67,40 @@ internal fun AppsProtectionList(
     var selectedApp by remember { mutableStateOf<ProtectionAppRow?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextField(query, onQuery, singleLine = true,
-            shape = MaterialTheme.shapes.medium, placeholder = { Text("搜索应用") },
+            shape = MaterialTheme.shapes.medium, placeholder = { Text("Tìm ứng dụng") },
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "搜索名称或包名" })
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Tìm theo tên hoặc tên gói" })
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("显示系统应用", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text("Hiện ứng dụng hệ thống", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Switch(checked = state.showSystemApps, onCheckedChange = onShowSystemAppsChanged,
-                modifier = Modifier.semantics { contentDescription = "显示系统应用" })
+                modifier = Modifier.semantics { contentDescription = "Hiện ứng dụng hệ thống" })
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onRecheckSelected, enabled = canRecheckSelectedApps(state),
                 modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp), shape = MaterialTheme.shapes.small) {
-                Text(if (state.selectedAppsRecheckRunning) "正在复检…" else "复检已选应用", textAlign = TextAlign.Center)
+                Text(if (state.selectedAppsRecheckRunning) "Đang kiểm tra…" else "Kiểm tra ứng dụng đã chọn", textAlign = TextAlign.Center)
             }
             OutlinedButton(onClick = onRefresh, enabled = state.visibleAppsLoadState != HomeSourceLoadState.LOADING,
                 shape = MaterialTheme.shapes.small) {
-                Text("刷新", textAlign = TextAlign.Center)
+                Text("Làm mới", textAlign = TextAlign.Center)
             }
         }
-        if (state.visibleAppsLoadState == HomeSourceLoadState.LOADING) Text("正在读取应用…", style = MaterialTheme.typography.bodySmall)
+        if (state.visibleAppsLoadState == HomeSourceLoadState.LOADING) Text("Đang đọc danh sách ứng dụng…", style = MaterialTheme.typography.bodySmall)
         state.appsMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-        if (state.visibleAppsLoadState == HomeSourceLoadState.FAILED) TextButton(onClick = onRefresh) { Text("重试") }
+        if (state.visibleAppsLoadState == HomeSourceLoadState.FAILED) TextButton(onClick = onRefresh) { Text("Thử lại") }
         if (state.targetSelectionStoreCorrupt) {
-            Text("应用记录损坏，需处理后才能开启保护。", color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = onClearCorrupt) { Text("清除损坏记录") }
+            Text("Bản ghi ứng dụng bị hỏng, cần xử lý trước khi bật bảo vệ.", color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onClearCorrupt) { Text("Xóa bản ghi hỏng") }
         }
         LazyColumn(Modifier.weight(1f)) {
             item {
-                ApplicationSectionTitle(if (state.automaticProtection.configurationAvailable) "已保护"
-                    else "上次已知选择", groups.protected.size)
+                ApplicationSectionTitle(if (state.automaticProtection.configurationAvailable) "Đang được bảo vệ"
+                    else "Lựa chọn gần nhất", groups.protected.size)
             }
             if (groups.protected.isEmpty()) item { Text(protectedAppsEmptyLabel(state.automaticProtection.configurationAvailable, query),
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp)) }
@@ -109,9 +109,9 @@ internal fun AppsProtectionList(
                     modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null,
                         placementSpec = if (placeRows) tween(180, easing = FastOutSlowInEasing) else null)) { selectedApp = row }
             }
-            item { ApplicationSectionTitle("所有应用", groups.all.size, Modifier.padding(top = 16.dp)) }
+            item { ApplicationSectionTitle("Tất cả ứng dụng", groups.all.size, Modifier.padding(top = 16.dp)) }
             if (groups.all.isEmpty() && state.visibleAppsLoadState != HomeSourceLoadState.LOADING) item {
-                Text(if (query.isBlank()) "没有其他可见应用" else "没有匹配的应用", modifier = Modifier.padding(vertical = 8.dp))
+                Text(if (query.isBlank()) "Không còn ứng dụng nào khác" else "Không tìm thấy ứng dụng", modifier = Modifier.padding(vertical = 8.dp))
             }
             items(groups.all, key = { if (it.currentInstallation) "current:${it.app.packageName}" else "old:${it.app.identity}" }) { row ->
                 ProtectionApplicationRow(state, row, onEnable, onDisable,
@@ -139,7 +139,7 @@ internal fun AppsProtectionList(
 @Composable
 private fun ApplicationSectionTitle(title: String, count: Int, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(vertical = 10.dp)
-        .clearAndSetSemantics { heading(); contentDescription = "$title（$count）" },
+        .clearAndSetSemantics { heading(); contentDescription = "$title ($count)" },
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -163,7 +163,7 @@ private fun ProtectionApplicationRow(state: HomeUiState, row: ProtectionAppRow,
         .clip(rowShape)
         .background(if (configured) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow)
         .then(if (configured) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, rowShape) else Modifier)
-        .clickable(role = Role.Button, onClickLabel = "查看应用详情", onClick = onOpen)
+        .clickable(role = Role.Button, onClickLabel = "Xem chi tiết ứng dụng", onClick = onOpen)
         .testTag("app-details:${app.packageName}:${row.currentInstallation}")
         .padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         TargetAppIcon(app.packageName, app.label, app.identity, size = 44.dp)
@@ -200,26 +200,26 @@ private fun ProtectionApplicationSheet(state: HomeUiState, row: ProtectionAppRow
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("自动保护", style = MaterialTheme.typography.titleMedium)
+                Text("Tự động bảo vệ", style = MaterialTheme.typography.titleMedium)
             }
             AppProtectionSelection(configured, row.currentInstallation && canPrepareAppProtection(state, app),
-                { onClose(); onEnable(app.packageName) }, { app.identity?.let(onDisable) }, "${app.label} 详情内")
+                { onClose(); onEnable(app.packageName) }, { app.identity?.let(onDisable) }, "${app.label} trong trang chi tiết")
         }
         Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("当前状态", style = MaterialTheme.typography.titleSmall)
+            Text("Trạng thái hiện tại", style = MaterialTheme.typography.titleSmall)
             Text(protectionAppStatus(state, row), style = MaterialTheme.typography.bodyMedium)
             if (app.identity != null) details(row)
         }
         if (configured) {
             val counts = protectionAppRecoveryCounts(state, row)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(counts?.let { "今日解除 ${it.today} 次 · 本周 ${it.week} 次" } ?: "解除次数暂不可用",
+                Text(counts?.let { "Hôm nay gỡ ${it.today} lần · tuần này ${it.week} lần" } ?: "Tạm thời chưa có số lần gỡ",
                     style = MaterialTheme.typography.bodyMedium)
             }
         }
-        TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End)) { Text("关闭") }
+        TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End)) { Text("Đóng") }
     }
 }
 
@@ -234,5 +234,5 @@ internal fun AppProtectionSelection(configured: Boolean, canSelect: Boolean,
             uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
             uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             uncheckedBorderColor = MaterialTheme.colorScheme.outline),
-        modifier = Modifier.semantics { contentDescription = "$label 自动保护选择" })
+        modifier = Modifier.semantics { contentDescription = "$label – chọn tự động bảo vệ" })
 }

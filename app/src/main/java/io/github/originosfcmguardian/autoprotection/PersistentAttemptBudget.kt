@@ -67,7 +67,7 @@ internal class PersistentAttemptBudget(private val storage: AttemptBudgetStorage
         (value.quarantineUntil == null || (value.attempts.isEmpty() && value.quarantineUntil >= value.clock.elapsed &&
             value.quarantineUntil - value.clock.elapsed <= HOUR))
 
-    private fun failure() = AutomaticCheckDecision.Pause("保护不可用：持久限频记录无法确认")
+    private fun failure() = AutomaticCheckDecision.Pause("Không thể bảo vệ: không xác nhận được bản ghi giới hạn tần suất")
     private companion object {
         const val INTERVAL = 300_000L
         const val HOUR = 3_600_000L

@@ -27,7 +27,7 @@ private fun automaticProtectionUptimeMillis(state: AutomaticProtectionState, now
 }
 
 internal fun automaticProtectionUptimeText(state: AutomaticProtectionState, nowElapsedMillis: Long): String? =
-    automaticProtectionUptimeMillis(state, nowElapsedMillis)?.let { "已开启时长 ${fcmDurationClock(it)}" }
+    automaticProtectionUptimeMillis(state, nowElapsedMillis)?.let { "Đã bật được ${fcmDurationClock(it)}" }
 
 /** Only visible UI ticks. No RPC, disk write, background timer or wake lock. */
 @Composable

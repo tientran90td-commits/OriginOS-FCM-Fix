@@ -74,12 +74,12 @@ class DaemonQuiescentHeartbeatSettlementTest {
         val offRecord = base.control.copy(revision = 32, mode = DaemonControlMode.OFF)
         val stuckRoot = DaemonProtectionRootSnapshot(offRecord, base.domains(), dataRevision = 40)
 
-        // Even before settlement, UI projection must never show "停止待确认" when OFF.
+        // Even before settlement, UI projection must never show "Chờ xác nhận dừng" when OFF.
         val beforeUi = DaemonUiProjection.project(stuckRoot,
             DaemonAppStatus(offRecord, DaemonOwnerStatus.OFF, 40, false, false), 20_000, 1_020_000)
         assertFalse(beforeUi.automatic.masterEnabled)
         assertNotEquals(FcmMaintenanceState.STOP_PENDING, beforeUi.fcm.maintenance)
-        assertFalse(beforeUi.fcm.detail.contains("停止待确认"))
+        assertFalse(beforeUi.fcm.detail.contains("Chờ xác nhận dừng"))
         assertFalse(beforeUi.heartbeatUi.stopPending)
 
         assertTrue(DaemonQuiescentHeartbeatSettlement.needsSettlement(stuckRoot))

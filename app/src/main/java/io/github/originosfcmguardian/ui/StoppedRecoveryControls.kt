@@ -16,9 +16,9 @@ import io.github.originosfcmguardian.autostart.SelectedTargetUiState
 internal fun StoppedRecoveryAction(presentation: RecoveryActionPresentation, onRequest: () -> Unit) {
     when (presentation) {
         RecoveryActionPresentation.HIDDEN -> Unit
-        RecoveryActionPresentation.OFFER -> OutlinedButton(onClick = onRequest) { Text("恢复接收") }
+        RecoveryActionPresentation.OFFER -> OutlinedButton(onClick = onRequest) { Text("Khôi phục nhận tin") }
         RecoveryActionPresentation.RECOVERING -> OutlinedButton(onClick = onRequest, enabled = false) {
-            Text("正在恢复…")
+            Text("Đang khôi phục…")
         }
         RecoveryActionPresentation.SUCCESS -> Button(
             onClick = onRequest,
@@ -27,7 +27,7 @@ internal fun StoppedRecoveryAction(presentation: RecoveryActionPresentation, onR
                 disabledContainerColor = TargetStatusTone.SUCCESS.color(),
                 disabledContentColor = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF102F13) else Color.White,
             ),
-        ) { Text("恢复完成") }
+        ) { Text("Khôi phục xong") }
     }
 }
 
@@ -41,12 +41,12 @@ internal fun StoppedRecoveryReceipt(
     val presentation = stoppedRecoveryReceiptPresentation(state, target)
     presentation?.let { Text(it.text, color = it.tone.color(), style = MaterialTheme.typography.bodySmall) }
     state.recordedAtMillis?.let {
-        Text("上次操作：${formatRecordTime(it)}", style = MaterialTheme.typography.bodySmall)
+        Text("Thao tác trước: ${formatRecordTime(it)}", style = MaterialTheme.typography.bodySmall)
     }
     if (state.needsReconcile) {
         OutlinedButton(onClick = onReconcile,
             enabled = state.loaded && !state.busy && !state.storageBlocked && !reconcileBusy) {
-            Text(if (state.busy) "核对中…" else "核对上次结果")
+            Text(if (state.busy) "Đang kiểm tra…" else "Xem kết quả lần trước")
         }
     }
 }
@@ -60,12 +60,12 @@ internal fun TargetStatusTone.color(): Color = when (this) {
 }
 
 @Composable
-internal fun StoppedRecoveryConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit, targetLabel: String = "应用", packageName: String = "") {
+internal fun StoppedRecoveryConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit, targetLabel: String = "Ứng dụng", packageName: String = "") {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("恢复 $targetLabel 接收？") },
-        text = { Text("允许解除 $targetLabel 的后台唤醒限制，以恢复通知接收。") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("确认恢复") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        title = { Text("Khôi phục nhận tin cho $targetLabel?") },
+        text = { Text("Cho phép gỡ giới hạn chạy nền của $targetLabel để nhận lại thông báo.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Khôi phục") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
     )
 }

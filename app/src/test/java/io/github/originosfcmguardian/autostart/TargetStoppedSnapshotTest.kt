@@ -12,8 +12,8 @@ class TargetStoppedSnapshotTest {
         val result = readTargetStoppedSnapshot(identity, { sample(true) }, { 1234 })
         assertEquals(TargetStoppedStatus.STOPPED, result.status)
         assertEquals(1234L, result.checkedAtEpochMillis)
-        assertTrue(result.detail.contains("若希望恢复接收"))
-        assertTrue(result.detail.contains("若是主动停止"))
+        assertTrue(result.detail.contains("Muốn nhận lại"))
+        assertTrue(result.detail.contains("Nếu bạn cố ý dừng"))
         val target = SelectedTargetUiState(identity, "test", TargetAutostartStatus.ALLOWED)
         assertEquals(TargetAutostartStatus.ALLOWED, listOf(target).withStoppedSnapshot(identity, result).single().status)
     }
@@ -21,8 +21,8 @@ class TargetStoppedSnapshotTest {
     @Test fun absentFlagDoesNotClaimLiveProcessOrDelivery() {
         val result = readTargetStoppedSnapshot(identity, { sample(false) })
         assertEquals(TargetStoppedStatus.NOT_STOPPED, result.status)
-        assertTrue(result.detail.contains("读取时未设置"))
-        assertTrue(result.detail.contains("不代表"))
+        assertTrue(result.detail.contains("không bị buộc dừng"))
+        assertTrue(result.detail.contains("không có nghĩa"))
     }
 
     @Test fun secondSnapshotDeterminesValue() {

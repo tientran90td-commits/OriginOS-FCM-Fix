@@ -21,8 +21,8 @@ class GmsAutoHeartbeatControlsTest {
         val value = mutableStateOf(GmsAutoHeartbeatUiState(configured = true, requiresConfirmation = true))
         compose.setContent { MaterialTheme { GmsAutoHeartbeatControls(value.value, true, { confirms++ }, {}) } }
         compose.runOnIdle { assertEquals(0, confirms) }
-        compose.onNodeWithText("偏好已保存 · 心跳已暂停").assertExists()
-        compose.onNodeWithText("重新确认心跳").performClick()
+        compose.onNodeWithText("Đã lưu lựa chọn · heartbeat đang tạm dừng").assertExists()
+        compose.onNodeWithText("Xác nhận lại heartbeat").performClick()
         compose.runOnIdle { assertEquals(1, confirms); value.value = value.value.copy(detail = "更新显示") }
         compose.runOnIdle { assertEquals(1, confirms) }
     }
@@ -30,15 +30,15 @@ class GmsAutoHeartbeatControlsTest {
     @Test fun stopPendingBlocksReEnable() {
         compose.setContent { MaterialTheme { GmsAutoHeartbeatControls(
             GmsAutoHeartbeatUiState(stopPending = true), true, {}, {}) } }
-        compose.onNodeWithText("正在核对心跳会话").assertExists()
-        compose.onNodeWithContentDescription("低频心跳开关").assertIsNotEnabled()
+        compose.onNodeWithText("Đang kiểm tra phiên heartbeat").assertExists()
+        compose.onNodeWithContentDescription("Công tắc heartbeat định kỳ").assertIsNotEnabled()
     }
 
     @Test fun dialogRequiresExplicitConfirmation() {
         var confirms = 0
         compose.setContent { MaterialTheme { GmsAutoHeartbeatConfirmation({ confirms++ }, {}) } }
         compose.runOnIdle { assertEquals(0, confirms) }
-        compose.onNodeWithText("确认开启心跳").performClick()
+        compose.onNodeWithText("Bật heartbeat").performClick()
         compose.runOnIdle { assertEquals(1, confirms) }
         compose.onNodeWithText("允许 Guardian 保存新的心跳授权，同次开机内服务或 App 进程恢复后安全核验并接续。每次新会话首次等待至少 15 分钟，不保证连接修复或通知送达。重启手机后需确认；结果不明或未结算的旧操作阻断接续与手动心跳，不重发。").assertExists()
     }

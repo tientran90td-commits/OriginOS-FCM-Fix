@@ -84,7 +84,7 @@ class GuardianVisualRefinementTest {
             fcmProtection = FcmProtectionUiState(configured = true))
         compose.setContent { GuardianTheme { PushProtectionCard(state, { enabled++ }, { disabled++ }) } }
         compose.onNodeWithText("FCM连接时长", substring = true).assertDoesNotExist()
-        compose.onNodeWithContentDescription("FCM推送保护开关").assertIsOn()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ thông báo FCM").assertIsOn()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "总开关已开启，等待保护恢复"))
             .performClick()
         compose.runOnIdle { assertEquals(0, enabled); assertEquals(1, disabled) }
@@ -99,7 +99,7 @@ class GuardianVisualRefinementTest {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Box(Modifier.fillMaxSize().padding(24.dp)) {
                             Column(Modifier.width(220.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                PushProtectionClockLine("已开启时长", "123:45:56")
+                                PushProtectionClockLine("Đã bật được", "123:45:56")
                             }
                         }
                     }

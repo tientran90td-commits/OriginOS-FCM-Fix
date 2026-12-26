@@ -66,7 +66,7 @@ class MarkdownDiagnosticReportTest {
             sourceAvailability = states.associate { "source${it.name}" to it },
         )
         val markdown = render(report)
-        states.forEach { assertTrue(it.name, markdown.contains("（${it.name}）")) }
+        states.forEach { assertTrue(it.name, markdown.contains(" (${it.name})")) }
         assertTrue(markdown.contains("目标应用数量：0"))
         assertFalse(markdown.contains("### 目标应用"))
         assertTrue(markdown.contains("must not be interpreted as empty or healthy"))
@@ -84,7 +84,7 @@ class MarkdownDiagnosticReportTest {
 
     @Test
     fun everyTargetIsIncludedWithoutSilentTruncation() {
-        val targets = (0 until 32).map { DiagnosticTarget("org.example.p$it", "应用$it") }
+        val targets = (0 until 32).map { DiagnosticTarget("org.example.p$it", "Ứng dụng$it") }
         val markdown = render(base().copy(targets = targets))
         assertEquals(32, Regex("(?m)^\\| [0-9]+ \\| 应用").findAll(markdown).count())
         targets.forEachIndexed { index, _ ->
@@ -127,7 +127,7 @@ class MarkdownDiagnosticReportTest {
         ))
         assertThrows(IllegalArgumentException::class.java) { encodeCombinedDiagnosticMarkdown(oversized) }
         val manyTargets = base().copy(targets = (0 until MAX_REPORT_BYTES / 40 + 100).map {
-            DiagnosticTarget("org.example.p$it", "应用$it")
+            DiagnosticTarget("org.example.p$it", "Ứng dụng$it")
         })
         assertThrows(IllegalArgumentException::class.java) { encodeCombinedDiagnosticMarkdown(manyTargets) }
     }
@@ -211,14 +211,14 @@ class MarkdownDiagnosticReportTest {
             val markdown = render(base().copy(
                 automaticProtection = DiagnosticAutomaticProtection(lastOutcome = outcome),
             ))
-            assertTrue(outcome.name, markdown.contains("（${outcome.name.replace("_", "\\_")}）"))
+            assertTrue(outcome.name, markdown.contains(" (${outcome.name.replace("_", "\\_")})"))
         }
         StoppedRecoveryOutcome.entries.forEach { outcome ->
             val markdown = render(base().copy(stoppedRecovery = DiagnosticStoppedRecovery(
                 loaded = true, latestRecord = DiagnosticRecoveryRecord("org.example.app", 1001,
                     StoppedRecoverySource.MANUAL, StoppedRecoveryStage.FINISHED, outcome),
             )))
-            assertTrue(outcome.name, markdown.contains("（${outcome.name.replace("_", "\\_")}）"))
+            assertTrue(outcome.name, markdown.contains(" (${outcome.name.replace("_", "\\_")})"))
         }
         val pending = render(base().copy(stoppedRecovery = DiagnosticStoppedRecovery(
             loaded = true, needsReconcile = true,

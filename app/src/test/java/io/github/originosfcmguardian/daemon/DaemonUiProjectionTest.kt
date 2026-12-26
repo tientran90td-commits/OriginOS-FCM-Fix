@@ -73,7 +73,7 @@ class DaemonUiProjectionTest {
         assertFalse(ui.counts.byIdentity[identity]!!.todayComplete)
         assertArrayEquals(before, DaemonProtectionRootCodec.encode(root))
         val backwards = DaemonUiProjection.project(root, status(root), 1000, 1500, ZoneId.of("UTC"))
-        assertTrue(backwards.counts.detail.contains("时间发生变化"))
+        assertTrue(backwards.counts.detail.contains("Giờ máy đã thay đổi"))
         assertArrayEquals(before, DaemonProtectionRootCodec.encode(root))
     }
 

@@ -355,11 +355,11 @@ class GmsHeartbeatColdControllerTest {
             assertEquals(HeartbeatPause.WAITING_HOST, f.store.read()!!.pause)
             assertTrue(f.controller.state.value.waitingForHost)
             assertFalse(f.controller.state.value.requiresConfirmation)
-            assertEquals("等待保护服务恢复；合格后重新等待至少15分钟", f.controller.state.value.detail)
+            assertEquals("Chờ dịch vụ bảo vệ chạy lại; đủ điều kiện rồi sẽ chờ lại ít nhất 15 phút", f.controller.state.value.detail)
             assertEquals(0, f.backend.qualificationCount); assertEquals(0, f.backend.arms)
             f.controller.disable(); yield()
             assertFalse(f.store.read()!!.configured); assertTrue(f.storage.haltPresent)
-            assertEquals("低频心跳已关闭；已提交请求不能撤回", f.controller.state.value.detail)
+            assertEquals("Đã tắt heartbeat định kỳ; không thể rút lại yêu cầu đã gửi", f.controller.state.value.detail)
             assertEquals(0, f.backend.requests)
         }
     }

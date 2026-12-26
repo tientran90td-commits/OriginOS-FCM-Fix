@@ -129,7 +129,7 @@ class AutomaticProtectionService : Service() {
         val restoreId = UUID.randomUUID().toString()
         activeId = restoreId
         try {
-            enterForeground(restoreId, "正在核对启动授权，尚未执行保护")
+            enterForeground(restoreId, "Đang kiểm tra quyền khởi động, chưa bảo vệ")
         } catch (failure: RuntimeException) {
             ProtectionLifecycleDiagnostics.recordFailure(ProtectionLifecycleEventKind.RESTORE_LAUNCH_FAILED, failure)
             activeId = null
@@ -176,10 +176,10 @@ class AutomaticProtectionService : Service() {
         activeId = grant.id
         stopPendingIntent?.cancel()
         try {
-            enterForeground(grant.id, "正在核对运行条件")
+            enterForeground(grant.id, "Đang kiểm tra điều kiện chạy")
         } catch (failure: RuntimeException) {
             ProtectionLifecycleDiagnostics.recordFailure(ProtectionLifecycleEventKind.RESTORE_LAUNCH_FAILED, failure)
-            AutomaticProtectionRuntime.pause(grant.id, "保护不可用：前台服务启动失败，请重新确认")
+            AutomaticProtectionRuntime.pause(grant.id, "Không thể bảo vệ: dịch vụ nền khởi động lỗi, hãy xác nhận lại")
             retire(grant.id)
             return false
         }
@@ -249,7 +249,7 @@ class AutomaticProtectionService : Service() {
         }
         val permissionResult = Shizuku.OnRequestPermissionResultListener { _, result ->
             if (result != PackageManager.PERMISSION_GRANTED) FcmProtectionRuntime.securityLost(grant.id)
-            if (result != PackageManager.PERMISSION_GRANTED) AutomaticProtectionRuntime.pause(grant.id, "保护不可用：Shizuku 授权已撤销，请重新确认")
+            if (result != PackageManager.PERMISSION_GRANTED) AutomaticProtectionRuntime.pause(grant.id, "Không thể bảo vệ: quyền Shizuku đã bị thu hồi, hãy xác nhận lại")
             else connectionEvents.trySend(Unit)
         }
         var listenersRegistered = false
@@ -260,7 +260,7 @@ class AutomaticProtectionService : Service() {
                 blockHostWrites()
                 controller?.cancel()
                 val selected = runCatching { selection.load() }
-                if (selected.isFailure) AutomaticProtectionRuntime.pause(grant.id, "保护不可用：应用选择记录无法读取，请重新确认")
+                if (selected.isFailure) AutomaticProtectionRuntime.pause(grant.id, "Không thể bảo vệ: không đọc được bản ghi ứng dụng đã chọn, hãy xác nhận lại")
                 else connectionEvents.trySend(Unit)
             }
             Shizuku.addBinderDeadListener(binderDead)
@@ -299,14 +299,14 @@ class AutomaticProtectionService : Service() {
                 if (!matchesGmsConnection(iterationConnection)) continue
                 if (privilege.binderAlive != true) {
                     waitForHost()
-                    publishNotification(grant, "等待 Shizuku，尚未执行保护")
+                    publishNotification(grant, "Đang chờ Shizuku, chưa bảo vệ")
                     revalidateStartup = true
                     // No timer, target polling, network activation or repeated FGS start while absent.
                     connectionEvents.receive()
                     continue
                 }
                 if (!privilege.shellReady) {
-                    AutomaticProtectionRuntime.pause(grant.id, "Shizuku 未授权或身份不支持，请重新确认")
+                    AutomaticProtectionRuntime.pause(grant.id, "Shizuku chưa được cấp quyền hoặc kiểu chạy không được hỗ trợ, hãy xác nhận lại")
                     break
                 }
                 val journal = withContext(Dispatchers.IO) { runCatching { recovery.loadLatest() } }
@@ -314,7 +314,7 @@ class AutomaticProtectionService : Service() {
                 if (expectedPending == null) expectedPending = journal.getOrNull()?.takeIf { it.requiresReconcile }
                 if (!matchesGmsConnection(iterationConnection)) continue
                 if (journal.isFailure) {
-                    AutomaticProtectionRuntime.pause(grant.id, "恢复记录无法读取，禁止自动恢复")
+                    AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi khôi phục, đã chặn tự động khôi phục")
                     break
                 }
                 val expected = expectedPending
@@ -322,7 +322,7 @@ class AutomaticProtectionService : Service() {
                     val observed = journal.getOrNull()
                     if (!sameRecoveryRequest(expected, observed) ||
                         (observed?.requiresReconcile != true && !resolvedPendingRecovery(expected, observed))) {
-                        AutomaticProtectionRuntime.pause(grant.id, "待复检记录丢失、变化或结论不安全")
+                        AutomaticProtectionRuntime.pause(grant.id, "Bản ghi chờ kiểm tra lại bị mất, thay đổi hoặc kết luận không an toàn")
                         break
                     }
                     if (resolvedPendingRecovery(expected, observed)) {
@@ -351,8 +351,8 @@ class AutomaticProtectionService : Service() {
                     }
                     val refresh = explicitRefresh.get()
                     val backoff = reconciliationBudget.nextDelay(pending.requestId, reconciliationConnection.get(), refresh)
-                    val detail = if (backoff == null) "授权已保留，复检仍未确认；全部自动恢复写入已阻止，等待连接变化或主动只读复检"
-                        else "授权已保留，正在有界只读复检；全部自动恢复写入已阻止"
+                    val detail = if (backoff == null) "Vẫn giữ quyền, kiểm tra lại chưa xác nhận được; đã chặn mọi lần tự động khôi phục, chờ kết nối thay đổi hoặc bạn tự kiểm tra lại"
+                        else "Vẫn giữ quyền, đang kiểm tra lại có giới hạn; đã chặn mọi lần tự động khôi phục"
                     hostReadOnly(detail)
                     publishNotification(grant, detail)
                     revalidateStartup = true
@@ -365,13 +365,13 @@ class AutomaticProtectionService : Service() {
                     if (!matchesGmsConnection(iterationConnection) || explicitRefresh.get() != refresh) continue
                     val beforeRead = withContext(Dispatchers.IO) { runCatching { recovery.loadLatest() } }
                     if (beforeRead.isFailure) {
-                        AutomaticProtectionRuntime.pause(grant.id, "复检前恢复记录无法读取")
+                        AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi khôi phục trước khi kiểm tra lại")
                         break
                     }
                     if (beforeRead.getOrNull() != pending) {
                         if (!sameRecoveryRequest(pending, beforeRead.getOrNull()) ||
                             (beforeRead.getOrNull()?.requiresReconcile != true && !resolvedPendingRecovery(pending, beforeRead.getOrNull()))) {
-                            AutomaticProtectionRuntime.pause(grant.id, "待复检记录丢失、变化或结论不安全")
+                            AutomaticProtectionRuntime.pause(grant.id, "Bản ghi chờ kiểm tra lại bị mất, thay đổi hoặc kết luận không an toàn")
                             break
                         }
                         continue
@@ -386,18 +386,18 @@ class AutomaticProtectionService : Service() {
                     if (!matchesGmsConnection(iterationConnection) || explicitRefresh.get() != refresh) continue
                     val afterRead = withContext(Dispatchers.IO) { runCatching { recovery.loadLatest() } }
                     if (afterRead.isFailure) {
-                        AutomaticProtectionRuntime.pause(grant.id, "复检后恢复记录无法读取")
+                        AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi khôi phục sau khi kiểm tra lại")
                         break
                     }
                     if (!sameRecoveryRequest(pending, afterRead.getOrNull()) ||
                         (afterRead.getOrNull()?.requiresReconcile != true && !resolvedPendingRecovery(pending, afterRead.getOrNull()))) {
-                        AutomaticProtectionRuntime.pause(grant.id, "只读复检记录丢失、变化或结论不安全", result.outcome.name)
+                        AutomaticProtectionRuntime.pause(grant.id, "Bản ghi kiểm tra lại bị mất, thay đổi hoặc kết luận không an toàn", result.outcome.name)
                         break
                     }
                     // Only the next iteration's fresh startup + global journal check can reopen writes.
                     hostReadOnly(if (afterRead.getOrNull()?.requiresReconcile == true)
-                        "授权已保留，只读复检仍未确认；全部自动恢复写入已阻止"
-                        else "只读复检已结束，将重新核对运行条件；之前命令是否生效和消息接收尚未验证")
+                        "Vẫn giữ quyền, kiểm tra lại vẫn chưa xác nhận được; đã chặn mọi lần tự động khôi phục"
+                        else "Đã kiểm tra lại xong, sẽ kiểm tra lại điều kiện chạy; chưa rõ lệnh trước có tác dụng không và tin nhắn có về không")
                     continue
                 }
                 if (revalidateStartup || validatedConnection != iterationConnection) {
@@ -429,9 +429,9 @@ class AutomaticProtectionService : Service() {
                     validatedConnection = iterationConnection
                 }
                 AutomaticProtectionRuntime.allowWrites(grant)
-                AutomaticProtectionRuntime.update(grant.id, "检测中")
+                AutomaticProtectionRuntime.update(grant.id, "Đang kiểm tra")
                 FcmProtectionRuntime.hostEligible(grant.id)
-                publishNotification(grant, "检测中")
+                publishNotification(grant, "Đang kiểm tra")
                 var retainedWaitDetail = false
                 var targetReads = emptyList<AutomaticTargetObservation>()
                 // Only PM observations overlap. Decisions, authority, journal and recovery stay serial.
@@ -463,7 +463,7 @@ class AutomaticProtectionService : Service() {
                     decisionPending = receipt.getOrNull()?.takeIf { it.requiresReconcile }
                     val snapshot = if (prerequisites && receipt.isSuccess) observation.stopped else null
                     val checkedAt = snapshot?.checkedAtEpochMillis
-                    if (checkedAt != null) AutomaticProtectionRuntime.update(grant.id, "检测中", checkedAtMillis = checkedAt, identity = identity)
+                    if (checkedAt != null) AutomaticProtectionRuntime.update(grant.id, "Đang kiểm tra", checkedAtMillis = checkedAt, identity = identity)
                     automaticCheckDecision(
                         AutomaticProtectionRuntime.durablyAuthorized(grant, lease), prerequisites && receipt.isSuccess,
                         receipt.getOrNull()?.requiresReconcile == true, recovery.isBusy(),
@@ -478,7 +478,7 @@ class AutomaticProtectionService : Service() {
                     if (expectedPending == null) expectedPending = receipt.getOrNull()?.takeIf { it.requiresReconcile }
                     if (receipt.isFailure || receipt.getOrNull()?.requiresReconcile == true) {
                         if (receipt.isFailure) {
-                            AutomaticProtectionRuntime.pause(grant.id, "连接变化后恢复记录无法读取")
+                            AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi khôi phục sau khi kết nối thay đổi")
                             break@sessionLoop
                         }
                         blockHostWrites()
@@ -489,7 +489,7 @@ class AutomaticProtectionService : Service() {
                 if (maySkipLocallyUnavailableTarget(observation, decision)) {
                     // Only our local timeout/no-capacity can skip one target after fresh shared gates.
                     // A real UNKNOWN/qualification failure still follows the existing Recheck/Pause path.
-                    val detail = "应用读取暂时超时或繁忙，本轮跳过；授权已保留，等待下次检测"
+                    val detail = "Đọc ứng dụng bị quá giờ hoặc đang bận, bỏ qua lượt này; vẫn giữ quyền, chờ lần kiểm tra sau"
                     AutomaticProtectionRuntime.update(grant.id, detail, identity = identity)
                     publishNotification(grant, detail)
                     retainedWaitDetail = true
@@ -532,7 +532,7 @@ class AutomaticProtectionService : Service() {
                             continue@sessionLoop
                         }
                         if (freshReceipt.isFailure) {
-                            AutomaticProtectionRuntime.pause(grant.id, "停止标记复查后恢复记录无法读取")
+                            AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi khôi phục sau khi xem lại trạng thái buộc dừng")
                             break@sessionLoop
                         }
                         if (freshReceipt.getOrNull()?.requiresReconcile == true) {
@@ -548,7 +548,7 @@ class AutomaticProtectionService : Service() {
                             continue@sessionLoop
                         }
                         if (!consentsCurrent) {
-                            AutomaticProtectionRuntime.pause(grant.id, "保存授权无法确认，请重新确认")
+                            AutomaticProtectionRuntime.pause(grant.id, "Không xác nhận được quyền đã lưu, hãy xác nhận lại")
                             break@sessionLoop
                         }
                         waitForHostNextCheck(decision.detail)
@@ -586,7 +586,7 @@ class AutomaticProtectionService : Service() {
                         continue@sessionLoop
                     }
                     is AutomaticCheckDecision.Cooldown -> {
-                        AutomaticProtectionRuntime.pause(grant.id, "恢复授权返回了不支持的状态，请重新确认")
+                        AutomaticProtectionRuntime.pause(grant.id, "Quyền khôi phục trả về trạng thái không được hỗ trợ, hãy xác nhận lại")
                         break@sessionLoop
                     }
                     AutomaticCheckDecision.Recover -> {
@@ -600,7 +600,7 @@ class AutomaticProtectionService : Service() {
                         }
                         if (authorization != AutomaticCheckDecision.Recover) {
                             val detail = (authorization as? AutomaticCheckDecision.Pause)?.detail
-                                ?: "当前恢复授权无法确认，请重新确认"
+                                ?: "Không xác nhận được quyền khôi phục hiện tại, hãy xác nhận lại"
                             AutomaticProtectionRuntime.pause(grant.id, detail)
                             break@sessionLoop
                         }
@@ -613,7 +613,7 @@ class AutomaticProtectionService : Service() {
                         if (expectedPending == null) expectedPending = beforeRecovery.getOrNull()?.takeIf { it.requiresReconcile }
                         if (beforeRecovery.isFailure || beforeRecovery.getOrNull()?.requiresReconcile == true) {
                             if (beforeRecovery.isFailure) {
-                                AutomaticProtectionRuntime.pause(grant.id, "恢复记录无法读取")
+                                AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi khôi phục")
                                 break@sessionLoop
                             }
                             blockHostWrites()
@@ -623,8 +623,8 @@ class AutomaticProtectionService : Service() {
                         }
                         val previousRequestId = beforeRecovery.getOrNull()?.requestId ?: 0L
                         val writeTicket = grant.writes.ticket()
-                        AutomaticProtectionRuntime.update(grant.id, "正在恢复标准停止标记", busy = true, identity = identity)
-                        publishNotification(grant, "正在恢复标准停止标记")
+                        AutomaticProtectionRuntime.update(grant.id, "Đang gỡ trạng thái buộc dừng để khôi phục", busy = true, identity = identity)
+                        publishNotification(grant, "Đang gỡ trạng thái buộc dừng để khôi phục")
                         val result = withContext(Dispatchers.IO) {
                             recovery.recoverAutomatically(identity, lease.consent.id,
                                 authorized = { connectionGeneration.authorize(iterationConnection) {
@@ -636,7 +636,7 @@ class AutomaticProtectionService : Service() {
                         val finalReceipt = withContext(Dispatchers.IO) { runCatching { recovery.loadLatest() } }
                         if (expectedPending == null) expectedPending = finalReceipt.getOrNull()?.takeIf { it.requiresReconcile }
                         if (finalReceipt.isFailure) {
-                            AutomaticProtectionRuntime.pause(grant.id, "恢复后记录无法读取")
+                            AutomaticProtectionRuntime.pause(grant.id, "Không đọc được bản ghi sau khi khôi phục")
                             break@sessionLoop
                         }
                         if (finalReceipt.getOrNull()?.requiresReconcile == true) {
@@ -652,7 +652,7 @@ class AutomaticProtectionService : Service() {
                             continue@sessionLoop
                         }
                         if (mayWaitAfterRecoveryAdmission(result, finalReceipt)) {
-                            val detail = "已有恢复操作正在进行，等待下次检测；授权已保留"
+                            val detail = "Đang có một lần khôi phục khác, chờ lần kiểm tra sau; vẫn giữ quyền"
                             AutomaticProtectionRuntime.update(grant.id, detail, identity = identity)
                             publishNotification(grant, detail)
                             retainedWaitDetail = true
@@ -706,10 +706,10 @@ class AutomaticProtectionService : Service() {
                                 continue@sessionLoop
                             }
                             if (!mayWaitAfterRecoveryBinding(result, beforeRecovery, freshReceipt) || !consentsCurrent) {
-                                AutomaticProtectionRuntime.pause(grant.id, "恢复传输失败后的记录或授权无法确认", result.outcome.name)
+                                AutomaticProtectionRuntime.pause(grant.id, "Không xác nhận được bản ghi hoặc quyền sau khi gửi lệnh khôi phục bị lỗi", result.outcome.name)
                                 break@sessionLoop
                             }
-                            val detail = "恢复连接暂时不可用，等待下次完整检测；授权已保留，当前未执行保护"
+                            val detail = "Tạm thời mất kết nối khôi phục, chờ lần kiểm tra đầy đủ tiếp theo; vẫn giữ quyền, hiện chưa bảo vệ"
                             waitForHostNextCheck(detail)
                             publishNotification(grant, detail)
                             revalidateStartup = true
@@ -719,20 +719,20 @@ class AutomaticProtectionService : Service() {
                         when (result.outcome) {
                             StoppedRecoveryOutcome.FLAG_CLEARED, StoppedRecoveryOutcome.NO_WRITE_NEEDED ->
                                 AutomaticProtectionRuntime.update(grant.id,
-                                    "等待下次检测；标准停止标记已解除，消息接收尚未验证", outcome = result.outcome.name, identity = identity)
+                                    "Chờ lần kiểm tra sau; đã gỡ trạng thái buộc dừng, chưa kiểm chứng việc nhận tin", outcome = result.outcome.name, identity = identity)
                             StoppedRecoveryOutcome.STILL_STOPPED -> {
                                 if (!mayContinueAfterStoppedRecovery(result, finalReceipt.getOrNull(), previousRequestId,
                                         lease.consent, Build.FINGERPRINT)) {
-                                    AutomaticProtectionRuntime.pause(grant.id, "恢复回执无法确认，请先只读复检", result.outcome.name)
+                                    AutomaticProtectionRuntime.pause(grant.id, "Không xác nhận được biên nhận khôi phục, hãy kiểm tra lại trước", result.outcome.name)
                                     break@sessionLoop
                                 }
-                                val detail = "标准停止标记仍为停止；授权已保留，等待下一次完整检测后重新恢复；消息接收尚未验证"
+                                val detail = "Ứng dụng vẫn đang bị buộc dừng; vẫn giữ quyền, chờ lần kiểm tra đầy đủ tiếp theo để khôi phục lại; chưa kiểm chứng việc nhận tin"
                                 AutomaticProtectionRuntime.update(grant.id, detail, outcome = result.outcome.name, identity = identity)
                                 publishNotification(grant, detail)
                                 retainedWaitDetail = true
                             }
                             else -> {
-                                AutomaticProtectionRuntime.pause(grant.id, "已暂停：${result.detail}", result.outcome.name)
+                                AutomaticProtectionRuntime.pause(grant.id, "Đã tạm dừng: ${result.detail}", result.outcome.name)
                                 break@sessionLoop
                             }
                         }
@@ -742,8 +742,8 @@ class AutomaticProtectionService : Service() {
                 targetCursor = (targetCursor + 1) % grant.leases.size
                 if (!AutomaticProtectionRuntime.authorized(grant)) break
                 if (!retainedWaitDetail) {
-                    AutomaticProtectionRuntime.update(grant.id, "等待下次检测；检测可能受休眠影响")
-                    publishNotification(grant, "等待下次检测；不保证连续检测或消息接收")
+                    AutomaticProtectionRuntime.update(grant.id, "Chờ lần kiểm tra sau; có thể bị chậm khi máy ngủ")
+                    publishNotification(grant, "Chờ lần kiểm tra sau; không đảm bảo kiểm tra liên tục hay nhận được tin")
                 }
                 delay(POLL_MILLIS)
             }
@@ -809,9 +809,9 @@ class AutomaticProtectionService : Service() {
         stopPendingIntent = stop
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, AutomaticProtectionRuntime.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_guardian).setContentTitle("应用自动保护")
+            .setSmallIcon(R.drawable.ic_guardian).setContentTitle("Tự động bảo vệ ứng dụng")
             .setContentText(detail).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null, "停止", stop).build()).build()
+            .addAction(Notification.Action.Builder(null, "Dừng", stop).build()).build()
     }
 
     private fun retire(id: String) {

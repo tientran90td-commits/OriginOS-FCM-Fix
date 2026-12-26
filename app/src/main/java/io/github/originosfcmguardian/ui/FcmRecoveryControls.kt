@@ -13,26 +13,26 @@ import io.github.originosfcmguardian.fcmrecovery.FcmRecoveryUiState
     onEnable: () -> Unit, onDisable: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("FCM 恢复", style = MaterialTheme.typography.titleSmall)
-            Text(when { state.storageBlocked -> "记录异常 · 已暂停"; state.busy -> "正在核对";
-                state.requiresConfirmation -> "等待重新确认"; state.configured -> "已开启"; else -> "尚未开启" },
+            Text("Khôi phục FCM", style = MaterialTheme.typography.titleSmall)
+            Text(when { state.storageBlocked -> "Bản ghi bất thường · đã tạm dừng"; state.busy -> "Đang kiểm tra";
+                state.requiresConfirmation -> "Chờ xác nhận lại"; state.configured -> "Đã bật"; else -> "Chưa bật" },
                 style = MaterialTheme.typography.bodySmall)
         }
         Switch(checked = state.configured,
             onCheckedChange = { if (it) onEnable() else onDisable() },
             enabled = state.configured || hostReady && !state.busy && !state.storageBlocked,
-            modifier = Modifier.semantics { contentDescription = "FCM 恢复开关" })
+            modifier = Modifier.semantics { contentDescription = "Công tắc khôi phục FCM" })
     }
     Text(state.detail, style = MaterialTheme.typography.bodySmall)
-    Text("关闭总开关或 Shizuku 不可用时暂停。服务恢复后自动核验。",
+    Text("Tạm dừng khi tắt công tắc tổng hoặc Shizuku không hoạt động. Tự kiểm tra khi dịch vụ chạy lại.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (state.requiresConfirmation && hostReady && !state.busy)
-        TextButton(onClick = onEnable) { Text("重新确认恢复授权") }
+        TextButton(onClick = onEnable) { Text("Xác nhận lại quyền khôi phục") }
 }
 
 @Composable internal fun FcmRecoveryConfirmation(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("开启 FCM 恢复？") },
-        text = { Text("允许 Guardian 在保护和 Shizuku 就绪、身份一致且网络可用时尝试恢复 FCM。服务缺失时尝试一次，持续断开时逐步延长重试间隔，之后每半小时最多自动尝试一次。结果不明时不重复发送。仅保存不含消息内容的状态摘要，连接恢复不保证通知送达。") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("确认开启恢复") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Bật khôi phục FCM?") },
+        text = { Text("Cho phép Guardian thử khôi phục FCM khi phần bảo vệ và Shizuku sẵn sàng, nhận dạng khớp và có mạng. Thử một lần khi thiếu dịch vụ; nếu vẫn mất kết nối thì thử lại với khoảng cách dài dần, sau đó tối đa mỗi nửa giờ một lần. Không gửi lặp khi chưa rõ kết quả. Chỉ lưu tóm tắt trạng thái, không lưu nội dung tin nhắn; kết nối lại không đảm bảo thông báo sẽ về.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Bật khôi phục") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } })
 }

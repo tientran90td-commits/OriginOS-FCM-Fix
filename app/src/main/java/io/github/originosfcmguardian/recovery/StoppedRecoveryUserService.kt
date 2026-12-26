@@ -130,7 +130,7 @@ class StoppedRecoveryUserService : IStoppedRecovery.Stub {
             }
             error("Recovery deadline exhausted")
         } catch (_: Throwable) {
-            return RecoveryResultCodec.encode(StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "连接、身份或服务能力不可用，先只读复检"))
+            return RecoveryResultCodec.encode(StoppedRecoveryResult(StoppedRecoveryOutcome.UNCONFIRMED, "Kết nối, nhận dạng hoặc dịch vụ chưa sẵn sàng, hãy kiểm tra lại trước"))
         } finally {
             // Each service binding admits one operation at a time; a timeout closes it permanently.
             if (!active()) cancel()

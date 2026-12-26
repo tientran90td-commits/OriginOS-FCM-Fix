@@ -22,9 +22,9 @@ internal data class ProtectionAppGroups(val protected: List<ProtectionAppRow>, v
 
 /** An unavailable record is not evidence that no applications were configured. */
 internal fun protectedAppsEmptyLabel(configurationAvailable: Boolean, query: String): String = when {
-    !configurationAvailable -> "应用选择记录暂不可用"
-    query.isBlank() -> "尚未选择保护应用"
-    else -> "没有匹配的已选择应用"
+    !configurationAvailable -> "Tạm thời không đọc được danh sách ứng dụng đã chọn"
+    query.isBlank() -> "Chưa chọn ứng dụng nào để bảo vệ"
+    else -> "Không có ứng dụng đã chọn nào khớp"
 }
 
 /** A compact count belongs only to the currently installed, explicitly authorized target. */
@@ -81,30 +81,30 @@ internal fun protectionAppStatus(state: HomeUiState, row: ProtectionAppRow): Str
     val configured = identity in state.automaticProtection.configuredIdentities
     val binding = state.automaticProtection.targets.firstOrNull { it.identity == identity }
     if (!row.currentInstallation) return if (configured)
-        "应用已变化，请重新选择" else "应用已卸载或更新，请刷新"
-    if (identity == null) return "无法读取应用，请刷新"
-    if (state.automaticPreparationPackage == row.app.packageName) return "正在核对应用…"
-    if (binding?.needsReconfirmation == true) return "请重新选择此应用"
+        "Ứng dụng đã thay đổi, hãy chọn lại" else "Ứng dụng đã bị gỡ hoặc cập nhật, hãy làm mới"
+    if (identity == null) return "Không đọc được ứng dụng, hãy làm mới"
+    if (state.automaticPreparationPackage == row.app.packageName) return "Đang kiểm tra ứng dụng…"
+    if (binding?.needsReconfirmation == true) return "Hãy chọn lại ứng dụng này"
     if (configured && state.selectedTargets.any { it.identity == identity && it.status == TargetAutostartStatus.IDENTITY_CHANGED })
-        return "应用已变化，请重新选择"
-    if (configured && !state.automaticProtection.masterEnabled) return "已选择 · 保护未开启"
-    if (protection?.busy == true) return "启动或恢复中…"
-    if (protection?.waitingForReconciliation == true) return "等待复检"
-    if (protection?.waitingForPrivilege == true) return "等待 Shizuku"
-    if (protection?.enabled == true) return "保护已开启"
-    if (protection?.savedAuthorization == true) return "等待恢复"
+        return "Ứng dụng đã thay đổi, hãy chọn lại"
+    if (configured && !state.automaticProtection.masterEnabled) return "Đã chọn · chưa bật bảo vệ"
+    if (protection?.busy == true) return "Đang khởi động hoặc khôi phục…"
+    if (protection?.waitingForReconciliation == true) return "Chờ kiểm tra lại"
+    if (protection?.waitingForPrivilege == true) return "Đang chờ Shizuku"
+    if (protection?.enabled == true) return "Đang bảo vệ"
+    if (protection?.savedAuthorization == true) return "Đang chờ khôi phục"
     if (state.stoppedRecovery.recordIdentity == identity) when (state.stoppedRecovery.receiptOutcome) {
-        StoppedRecoveryOutcome.STILL_STOPPED -> return "上次恢复未完成，请复检"
-        StoppedRecoveryOutcome.UNCONFIRMED -> return "上次恢复待确认，请复检"
+        StoppedRecoveryOutcome.STILL_STOPPED -> return "Lần khôi phục trước chưa xong, hãy kiểm tra lại"
+        StoppedRecoveryOutcome.UNCONFIRMED -> return "Lần khôi phục trước đang chờ xác nhận, hãy kiểm tra lại"
         else -> Unit
     }
     val selected = state.selectedTargets.firstOrNull { it.identity == identity }
-    if (selected?.status == TargetAutostartStatus.IDENTITY_CHANGED) return "应用已变化，请刷新"
-    if (!row.app.supported) return "此应用不支持自动保护"
+    if (selected?.status == TargetAutostartStatus.IDENTITY_CHANGED) return "Ứng dụng đã thay đổi, hãy làm mới"
+    if (!row.app.supported) return "Ứng dụng này không hỗ trợ tự động bảo vệ"
     if (state.automaticProtection.configuredIdentities.any { it.packageName == row.app.packageName })
-        return "请重新选择此应用"
-    if (state.shizuku.status != ShizukuStatus.READY_SHELL) return "需连接 Shizuku 后开启"
-    return "保护未开启"
+        return "Hãy chọn lại ứng dụng này"
+    if (state.shizuku.status != ShizukuStatus.READY_SHELL) return "Cần kết nối Shizuku rồi mới bật được"
+    return "Chưa bật bảo vệ"
 }
 
 /** Token spans asynchronous enrollment and confirmation. Cancel/background invalidates both phases. */

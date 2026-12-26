@@ -38,8 +38,8 @@ class FcmInlineConnectionUiTest {
         compose.onNode(hasContentDescription("FCM 已连接，取样时连接时长01:01:01", substring = true)).assertExists()
         compose.onNodeWithTag("fcm-inline-read").performClick()
         compose.runOnIdle { assertEquals(2, reads) }
-        compose.onNodeWithText("读取一次").assertDoesNotExist()
-        compose.onNodeWithText("触发一次心跳").assertDoesNotExist()
+        compose.onNodeWithText("Đọc một lần").assertDoesNotExist()
+        compose.onNodeWithText("Gửi heartbeat một lần").assertDoesNotExist()
     }
 
     @Test fun readingDisablesTheWholeStripAndDoesNotShowOldConnectedState() {
@@ -48,20 +48,20 @@ class FcmInlineConnectionUiTest {
             FcmInlineConnection(GmsConnectionUiState(busy = true, observation = sample()), sample()) { reads++ }
         } }
         compose.onNodeWithTag("fcm-inline-read").assertIsNotEnabled()
-        compose.onNode(hasContentDescription("FCM 读取中", substring = true)).assertExists()
+        compose.onNode(hasContentDescription("Đang đọc FCM", substring = true)).assertExists()
         compose.onNode(hasContentDescription("FCM 已连接", substring = true)).assertDoesNotExist()
         compose.runOnIdle { assertEquals(0, reads) }
     }
 
     @Test fun productionHomeHasNoConnectionClockOrReadControlsOrLegacyModal() {
         compose.setContent { HomeFixture(HomeUiState(gmsConnection = GmsConnectionUiState(visible = true))) }
-        compose.onNodeWithText("FCM推送保护").assertExists()
+        compose.onNodeWithText("Bảo vệ thông báo FCM").assertExists()
         compose.onNodeWithText("FCM连接时长", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("fcm-inline-read").assertDoesNotExist()
-        compose.onNodeWithText("刷新").assertDoesNotExist()
-        compose.onNodeWithText("FCM 连接").assertDoesNotExist()
-        compose.onNodeWithText("读取一次").assertDoesNotExist()
-        compose.onNodeWithText("触发一次心跳").assertDoesNotExist()
+        compose.onNodeWithText("Làm mới").assertDoesNotExist()
+        compose.onNodeWithText("Kết nối FCM").assertDoesNotExist()
+        compose.onNodeWithText("Đọc một lần").assertDoesNotExist()
+        compose.onNodeWithText("Gửi heartbeat một lần").assertDoesNotExist()
     }
 
     @Test fun retiredInspectionHasNoHomeOrSettingsEntry() {
@@ -71,8 +71,8 @@ class FcmInlineConnectionUiTest {
         compose.onNodeWithText("问题摘要").assertDoesNotExist()
         compose.onNodeWithText("定期巡检").assertDoesNotExist()
         compose.onNodeWithText("高级排查").assertDoesNotExist()
-        compose.onNodeWithContentDescription("连接与后台设置").performScrollTo().performClick()
-        compose.onNodeWithText("后台设置").assertExists()
+        compose.onNodeWithContentDescription("Cài đặt kết nối và chạy nền").performScrollTo().performClick()
+        compose.onNodeWithText("Cài đặt chạy nền").assertExists()
         compose.onNodeWithText("诊断").assertDoesNotExist()
         compose.onNodeWithText("定期巡检").assertDoesNotExist()
         compose.onNodeWithText("高级排查").assertDoesNotExist()

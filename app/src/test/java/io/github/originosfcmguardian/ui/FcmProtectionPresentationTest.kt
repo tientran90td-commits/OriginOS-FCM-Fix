@@ -7,23 +7,23 @@ import org.junit.Test
 
 class FcmProtectionPresentationTest {
     @Test fun `single control is OFF without new combined confirmation despite legacy ON`() {
-        assertEquals("尚未开启", fcmProtectionHeadline(FcmProtectionUiState()))
-        assertEquals("⚪ 尚未读取", fcmProtectionObservationText(FcmProtectionUiState(), 100))
+        assertEquals("Chưa bật", fcmProtectionHeadline(FcmProtectionUiState()))
+        assertEquals("⚪ Chưa đọc", fcmProtectionObservationText(FcmProtectionUiState(), 100))
     }
     @Test fun `waiting maintenance partial reboot and pending stop remain honest`() {
-        assertEquals("等待连接", fcmProtectionHeadline(FcmProtectionUiState(
+        assertEquals("Đang chờ kết nối", fcmProtectionHeadline(FcmProtectionUiState(
             configured = true, maintenance = FcmMaintenanceState.WAITING_CONNECTED)))
-        assertEquals("FCM 授权待核验", fcmProtectionHeadline(FcmProtectionUiState(
+        assertEquals("Quyền FCM đang chờ kiểm tra", fcmProtectionHeadline(FcmProtectionUiState(
             configured = true, requiresConfirmation = true, maintenance = FcmMaintenanceState.ACTIVE)))
-        assertEquals("尚未开启", fcmProtectionHeadline(FcmProtectionUiState(
+        assertEquals("Chưa bật", fcmProtectionHeadline(FcmProtectionUiState(
             configured = false, maintenance = FcmMaintenanceState.STOP_PENDING)))
     }
 
     @Test fun `user copy distinguishes permission readiness from running protection`() {
-        assertEquals("处理中…", fcmProtectionHeadline(FcmProtectionUiState(busy = true)))
-        assertEquals("等待启动", fcmProtectionHeadline(FcmProtectionUiState(
+        assertEquals("Đang xử lý…", fcmProtectionHeadline(FcmProtectionUiState(busy = true)))
+        assertEquals("Đang chờ khởi động", fcmProtectionHeadline(FcmProtectionUiState(
             configured = true, maintenance = FcmMaintenanceState.WAITING_HOST)))
-        assertEquals("正在核验 FCM 授权。", fcmProtectionGuidance(FcmProtectionUiState(
+        assertEquals("Đang kiểm tra quyền FCM.", fcmProtectionGuidance(FcmProtectionUiState(
             configured = true, requiresConfirmation = true)))
         assertFalse(fcmProtectionGuidance(FcmProtectionUiState(requiresConfirmation = true))
             .contains("重新确认"))
@@ -48,7 +48,7 @@ class FcmProtectionPresentationTest {
         assertEquals("🟢 01:01:01 · 更新于30秒前", fcmProtectionObservationText(state, 30_500))
         val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
             .format(java.util.Date(1000))
-        assertEquals("更新于$time", gmsObservationUpdateText(observation))
+        assertEquals("Cập nhật $time", gmsObservationUpdateText(observation))
         assertFalse(expected.contains("TCP"))
     }
 
@@ -60,10 +60,10 @@ class FcmProtectionPresentationTest {
             state = GcmConnectionState.REPORTED_CONNECTED, completeness = SourceCompleteness.COMPLETE,
             observedAtMillis = 1000, elapsedRealtimeMillis = 500, userId = 0, connectedDurationMillis = 59_000))
         val state = FcmProtectionUiState(latestObservation = observation)
-        assertTrue(fcmProtectionObservationText(state, 30_501).contains("状态已过期"))
+        assertTrue(fcmProtectionObservationText(state, 30_501).contains("Thông tin đã cũ"))
         assertFalse(fcmProtectionObservationText(state, 30_501).contains("00:00:59"))
         assertFalse(fcmProtectionObservationText(state, 499).contains("00:00:59"))
         val historicalSource = state.copy(latestObservation = observation.copy(elapsedRealtimeMillis = 31_000))
-        assertTrue(fcmProtectionObservationText(historicalSource, 31_000).contains("状态已过期"))
+        assertTrue(fcmProtectionObservationText(historicalSource, 31_000).contains("Thông tin đã cũ"))
     }
 }

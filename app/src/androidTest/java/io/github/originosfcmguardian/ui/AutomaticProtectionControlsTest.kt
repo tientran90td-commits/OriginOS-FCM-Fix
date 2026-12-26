@@ -26,16 +26,16 @@ class AutomaticProtectionControlsTest {
                 onOpenNotificationSettings = { settingsOpened++; true }, showProtectionControls = false,
                 notificationVisibility = visibility.value)
         } }
-        compose.onNodeWithText("保护通知：允许显示").assertExists()
-        compose.onNodeWithText("通知显示设置").assertIsEnabled().performClick()
+        compose.onNodeWithText("Thông báo bảo vệ: được phép hiện").assertExists()
+        compose.onNodeWithText("Cài đặt hiện thông báo").assertIsEnabled().performClick()
         compose.runOnIdle { visibility.value = ProtectionNotificationVisibility.BLOCKED }
-        compose.onNodeWithText("保护通知：系统已关闭").assertExists()
-        compose.onNodeWithText("保护通知：允许显示").assertDoesNotExist()
-        compose.onNodeWithText("通知显示设置").assertIsEnabled().performClick()
+        compose.onNodeWithText("Thông báo bảo vệ: hệ thống đã tắt").assertExists()
+        compose.onNodeWithText("Thông báo bảo vệ: được phép hiện").assertDoesNotExist()
+        compose.onNodeWithText("Cài đặt hiện thông báo").assertIsEnabled().performClick()
         compose.runOnIdle { visibility.value = ProtectionNotificationVisibility.UNKNOWN }
-        compose.onNodeWithText("保护通知：状态未知").assertExists()
-        compose.onNodeWithText("保护通知：系统已关闭").assertDoesNotExist()
-        compose.onNodeWithText("通知显示设置").assertIsEnabled().performClick()
+        compose.onNodeWithText("Thông báo bảo vệ: chưa rõ trạng thái").assertExists()
+        compose.onNodeWithText("Thông báo bảo vệ: hệ thống đã tắt").assertDoesNotExist()
+        compose.onNodeWithText("Cài đặt hiện thông báo").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(3, settingsOpened) }
     }
 
@@ -46,10 +46,10 @@ class AutomaticProtectionControlsTest {
                 { error("Unexpected enable") }, { error("Unexpected revoke") }, {},
                 onOpenNotificationSettings = { ++settingsOpened > 1 }, showProtectionControls = false)
         } }
-        val failure = "打开失败，请在系统通知管理中设置。"
-        compose.onNodeWithText("通知显示设置").performClick()
+        val failure = "Mở bị lỗi, hãy chỉnh trong phần quản lý thông báo của hệ thống."
+        compose.onNodeWithText("Cài đặt hiện thông báo").performClick()
         compose.onNodeWithText(failure).assertExists()
-        compose.onNodeWithText("通知显示设置").assertIsEnabled().performClick()
+        compose.onNodeWithText("Cài đặt hiện thông báo").assertIsEnabled().performClick()
         compose.onNodeWithText(failure).assertDoesNotExist()
         compose.runOnIdle { assertEquals(2, settingsOpened) }
     }
@@ -59,9 +59,9 @@ class AutomaticProtectionControlsTest {
         var cancels = 0
         compose.setContent { MaterialTheme { AutomaticProtectionConfirmation({ grants++ }, { cancels++ }) } }
         compose.runOnIdle { assertEquals(0, grants) }
-        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithText("Hủy").performClick()
         compose.runOnIdle { assertEquals(0, grants); assertEquals(1, cancels) }
-        compose.onNodeWithText("授权并选择").performClick()
+        compose.onNodeWithText("Cấp quyền và chọn").performClick()
         compose.runOnIdle { assertEquals(1, grants) }
     }
     @Test fun activeSwitchCanAlwaysStopEvenWhenEnablePrerequisitesLost() {
@@ -70,7 +70,7 @@ class AutomaticProtectionControlsTest {
             AutomaticProtectionCard(AutomaticProtectionState(masterEnabled = true, enabled = true), false, false, null,
                 { error("Unexpected enable") }, { stops++ }, {})
         } }
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsEnabled().performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, stops) }
     }
     @Test fun hiddenTaskChoiceRequiresConfirmationAndDoesNotStartProtection() {
@@ -79,11 +79,11 @@ class AutomaticProtectionControlsTest {
             AutomaticProtectionCard(AutomaticProtectionState(), false, false, null,
                 { error("Unexpected enable") }, {}, { if (it) hidden++ })
         } }
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsNotEnabled()
-        compose.onNodeWithContentDescription("最近任务隐藏开关").performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Công tắc ẩn khỏi đa nhiệm").performClick()
         compose.runOnIdle { assertEquals(0, hidden) }
-        compose.onNodeWithText("请先锁定后台任务，再隐藏。隐藏后可从桌面打开 Guardian。").assertExists()
-        compose.onNodeWithText("确认隐藏").performClick()
+        compose.onNodeWithText("Hãy khóa ứng dụng trong đa nhiệm trước rồi mới ẩn. Sau khi ẩn, vẫn mở được Guardian từ màn hình chính.").assertExists()
+        compose.onNodeWithText("Ẩn").performClick()
         compose.runOnIdle { assertEquals(1, hidden) }
     }
     @Test fun startingSessionCanBeStoppedBeforeEnabled() {
@@ -92,7 +92,7 @@ class AutomaticProtectionControlsTest {
             AutomaticProtectionCard(AutomaticProtectionState(masterEnabled = true, busy = true), false, false, null,
                 { error("Unexpected second enable") }, { stops++ }, {})
         } }
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsEnabled().performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, stops) }
     }
     @Test fun savedGrantCanBeRevokedWithoutShellOrLiveService() {
@@ -101,8 +101,8 @@ class AutomaticProtectionControlsTest {
             AutomaticProtectionCard(AutomaticProtectionState(masterEnabled = true, savedAuthorization = true), false, false, null,
                 { error("Unexpected enable") }, { stops++ }, {})
         } }
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsEnabled()
-        compose.onNodeWithContentDescription("自动保护总开关").performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsEnabled()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").performClick()
         compose.runOnIdle { assertEquals(1, stops) }
     }
     @Test fun failedStopPersistenceAlwaysExposesRetry() {
@@ -111,8 +111,8 @@ class AutomaticProtectionControlsTest {
             AutomaticProtectionCard(AutomaticProtectionState(revocationSaveFailed = true), false, false, null,
                 { error("Unexpected enable") }, { stops++ }, {})
         } }
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsNotEnabled()
-        compose.onNodeWithText("重试保存关闭状态").assertIsEnabled().performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsNotEnabled()
+        compose.onNodeWithText("Lưu lại trạng thái tắt").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, stops) }
     }
 
@@ -125,8 +125,8 @@ class AutomaticProtectionControlsTest {
                 onEnable = { starts++; state.value = state.value.copy(busy = true) },
                 onDisable = { stops++ })
         } }
-        compose.onNodeWithContentDescription("自动保护总开关").performClick()
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsNotEnabled().performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").performClick()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsNotEnabled().performClick()
         compose.runOnIdle { assertEquals(1, starts); assertEquals(0, stops) }
     }
 
@@ -136,9 +136,9 @@ class AutomaticProtectionControlsTest {
             AutomaticProtectionCard(AutomaticProtectionState(masterEnabled = true, waitingForPrivilege = true, savedAuthorization = true),
                 false, false, null, { error("Unexpected enable") }, { stops++ }, {})
         } }
-        compose.onNodeWithText("等待 Shizuku").assertExists()
-        compose.onNodeWithText("保护已开启").assertDoesNotExist()
-        compose.onNodeWithContentDescription("自动保护总开关").assertIsEnabled().performClick()
+        compose.onNodeWithText("Đang chờ Shizuku").assertExists()
+        compose.onNodeWithText("Đang bảo vệ").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Công tắc tổng tự động bảo vệ").assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, stops) }
     }
 }

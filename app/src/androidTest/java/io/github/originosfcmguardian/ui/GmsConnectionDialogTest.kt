@@ -26,9 +26,9 @@ class GmsConnectionDialogTest {
         var reads = 0
         compose.setContent { MaterialTheme { GmsConnectionDialog(GmsConnectionUiState(visible = true), { reads++ }, {}, {}) } }
         compose.runOnIdle { assertEquals(0, reads) }
-        compose.onNodeWithText("FCM 连接").assertExists()
-        assertStatus("FCM 尚未读取")
-        compose.onNodeWithText("读取一次").performClick()
+        compose.onNodeWithText("Kết nối FCM").assertExists()
+        assertStatus("Chưa đọc FCM")
+        compose.onNodeWithText("Đọc một lần").performClick()
         compose.runOnIdle { assertEquals(1, reads) }
     }
 
@@ -40,12 +40,12 @@ class GmsConnectionDialogTest {
             if (visible.value) GmsConnectionDialog(GmsConnectionUiState(visible = true, busy = true),
                 { reads++ }, { dismisses++; visible.value = false }, {})
         } }
-        compose.onNodeWithText("读取中…").assertExists()
-        compose.onNodeWithText("读取一次").assertIsNotEnabled()
-        compose.onNodeWithText("触发一次心跳").assertIsNotEnabled()
-        compose.onNodeWithText("取消并关闭").performClick()
+        compose.onNodeWithText("Đang đọc…").assertExists()
+        compose.onNodeWithText("Đọc một lần").assertIsNotEnabled()
+        compose.onNodeWithText("Gửi heartbeat một lần").assertIsNotEnabled()
+        compose.onNodeWithText("Hủy và đóng").performClick()
         compose.runOnIdle { assertEquals(0, reads); assertEquals(1, dismisses) }
-        compose.onNodeWithText("FCM 连接").assertDoesNotExist()
+        compose.onNodeWithText("Kết nối FCM").assertDoesNotExist()
     }
 
     @Test fun samplePartialAndUnknownKeepStatusCompactWithoutExposingDebugData() {
@@ -59,7 +59,7 @@ class GmsConnectionDialogTest {
         assertStatus("FCM 状态未知，取样更新于")
         assertDebugDataHidden()
         compose.runOnIdle { state.value = state.value.copy(observation = GmsConnectionObservation.Unknown(1, GmsUnknown.CAPABILITY_UNAVAILABLE)) }
-        assertStatus("FCM 当前状态无法读取")
+        assertStatus("Không đọc được trạng thái FCM hiện tại")
         assertDebugDataHidden()
     }
 
@@ -82,9 +82,9 @@ class GmsConnectionDialogTest {
         val state = mutableStateOf(GmsConnectionUiState(visible = true))
         compose.setContent { MaterialTheme { GmsConnectionDialog(state.value, {}, {}, { heartbeats++ }) } }
         compose.runOnIdle { assertEquals(0, heartbeats) }
-        compose.onNodeWithText("触发一次心跳").performClick()
+        compose.onNodeWithText("Gửi heartbeat một lần").performClick()
         compose.runOnIdle { state.value = state.value.copy(heartbeatStatus = GmsHeartbeatStatus.REQUESTED) }
-        compose.onNodeWithText("已请求心跳。").assertExists()
+        compose.onNodeWithText("Đã yêu cầu heartbeat.").assertExists()
         compose.runOnIdle { assertEquals(1, heartbeats) }
     }
 

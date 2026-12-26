@@ -37,11 +37,11 @@ class CompactDiagnosticsScreenTest {
         var available = false
         var launches = 0
         compose.setContent { Fixture(HomeUiState(), launch = { launches++; available }) }
-        compose.onNodeWithText("FCM推送保护").assertExists()
-        compose.onNodeWithContentDescription("FCM推送保护开关").assertExists()
+        compose.onNodeWithText("Bảo vệ thông báo FCM").assertExists()
+        compose.onNodeWithContentDescription("Công tắc bảo vệ thông báo FCM").assertExists()
         compose.onNodeWithText("FCM 连接与保活").assertDoesNotExist()
         compose.onNodeWithText("Google Play 服务保护").assertDoesNotExist()
-        compose.onNodeWithText("刷新").assertDoesNotExist()
+        compose.onNodeWithText("Làm mới").assertDoesNotExist()
         compose.onNodeWithTag("fcm-inline-read").assertDoesNotExist()
         compose.onNodeWithText("FCM Diagnostics").assertIsDisplayed().performClick()
         compose.onNodeWithText(GMS_DIAGNOSTICS_UNAVAILABLE).assertExists()
@@ -63,8 +63,8 @@ class CompactDiagnosticsScreenTest {
             compose.onNodeWithText("打开诊断信息").assertDoesNotExist()
             compose.onNodeWithText("诊断信息").assertDoesNotExist()
             compose.onNodeWithText("导出报告").assertDoesNotExist()
-            compose.onNodeWithText("导出日志").assertDoesNotExist()
-            compose.onNodeWithText("关于").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Xuất nhật ký").assertDoesNotExist()
+            compose.onNodeWithText("Giới thiệu").performScrollTo().assertIsDisplayed()
         }
         compose.waitForIdle()
         compose.onNodeWithText("问题摘要").assertDoesNotExist()
@@ -73,20 +73,20 @@ class CompactDiagnosticsScreenTest {
         compose.onNodeWithText("主动获取测试令牌").assertDoesNotExist()
         compose.onNodeWithText("所选应用通知记录").assertDoesNotExist()
         compose.onNodeWithText("一键修复").assertDoesNotExist()
-        compose.onNodeWithContentDescription("连接与后台设置").performScrollTo().performClick()
-        compose.onNodeWithText("关于").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Cài đặt kết nối và chạy nền").performScrollTo().performClick()
+        compose.onNodeWithText("Giới thiệu").assertDoesNotExist()
         evidence.checked(SyntheticPhase.EXPORT_SCROLLED) {
-            compose.onNodeWithText("导出日志").performScrollTo().assertIsDisplayed()
-            compose.onAllNodesWithText("导出日志").assertCountEquals(1)
+            compose.onNodeWithText("Xuất nhật ký").performScrollTo().assertIsDisplayed()
+            compose.onAllNodesWithText("Xuất nhật ký").assertCountEquals(1)
             compose.onNodeWithText("包含软件信息").assertDoesNotExist()
             compose.onNodeWithText("导出脱敏日志").assertDoesNotExist()
         }
         compose.waitForIdle()
         evidence.checked(SyntheticPhase.EXPORT_READY) {
-            compose.onNodeWithText("导出日志").assertIsDisplayed().assertIsEnabled().assertHasClickAction()
+            compose.onNodeWithText("Xuất nhật ký").assertIsDisplayed().assertIsEnabled().assertHasClickAction()
             compose.runOnIdle { assertEquals(0, exports) }
         }
-        compose.onNodeWithText("导出日志").performClick()
+        compose.onNodeWithText("Xuất nhật ký").performClick()
         compose.onNodeWithText("选择报告格式").assertDoesNotExist()
         compose.onNodeWithText("JSON（结构化）").assertDoesNotExist()
         compose.onNodeWithText("Markdown（便于阅读）").assertDoesNotExist()
@@ -97,13 +97,13 @@ class CompactDiagnosticsScreenTest {
         compose.onNodeWithText("查看工具入口").assertDoesNotExist()
         compose.onNodeWithText("定期巡检").assertDoesNotExist()
         compose.onNodeWithText("立即巡检").assertDoesNotExist()
-        compose.onNodeWithText("后台设置").assertExists()
+        compose.onNodeWithText("Cài đặt chạy nền").assertExists()
         compose.onNodeWithText("诊断").assertDoesNotExist()
         compose.onNodeWithText("导出报告").assertDoesNotExist()
-        compose.onNodeWithText("返回").performClick()
+        compose.onNodeWithText("Quay lại").performClick()
         compose.onNodeWithText("Guardian").assertExists()
-        compose.onNodeWithText("关于").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("导出日志").assertDoesNotExist()
+        compose.onNodeWithText("Giới thiệu").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Xuất nhật ký").assertDoesNotExist()
         compose.onNodeWithText("导出脱敏日志").assertDoesNotExist()
         compose.runOnIdle { assertEquals(1, exports) }
     }
@@ -116,18 +116,18 @@ class CompactDiagnosticsScreenTest {
             byIdentity = mapOf(first to TargetRecoveryCounts(2, 5), second to TargetRecoveryCounts(5, 8)),
             calculatedAtMillis = savedAt, zoneId = "Asia/Shanghai")
         compose.setContent { Fixture(HomeUiState(recoveryCounts = counts)) }
-        compose.onNodeWithText("解除停止限制").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("今日").assertExists()
-        compose.onNodeWithText("本周").assertExists()
+        compose.onNodeWithText("Gỡ trạng thái buộc dừng").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Hôm nay").assertExists()
+        compose.onNodeWithText("Tuần này").assertExists()
         compose.onNodeWithText("7").assertExists()
         compose.onNodeWithText("13").assertExists()
         compose.onNodeWithText("更新于 10-06 23:59").assertExists()
         compose.onNodeWithText("仅计解除限制，不代表消息送达。").assertDoesNotExist()
 
-        compose.onNodeWithText("关于").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("检查更新").assertExists()
+        compose.onNodeWithText("Giới thiệu").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Tìm bản mới").assertExists()
         compose.onNodeWithText("导出报告").assertDoesNotExist()
-        compose.onNodeWithText("导出日志").assertDoesNotExist()
+        compose.onNodeWithText("Xuất nhật ký").assertDoesNotExist()
         compose.onNodeWithText("打开诊断信息").assertDoesNotExist()
         compose.onNodeWithText("最近操作").assertDoesNotExist()
         compose.onNodeWithText("查看操作历史").assertDoesNotExist()
@@ -137,7 +137,7 @@ class CompactDiagnosticsScreenTest {
         compose.onNodeWithText("恢复操作历史").assertDoesNotExist()
         compose.onNodeWithText("FCM 连接详情").assertDoesNotExist()
         compose.onNodeWithText("自动保护详情").assertDoesNotExist()
-        compose.onNodeWithText("解除停止限制").assertExists()
+        compose.onNodeWithText("Gỡ trạng thái buộc dừng").assertExists()
     }
 
     @Composable private fun Fixture(state: HomeUiState, launch: () -> Boolean = { false }, export: () -> Unit = {},

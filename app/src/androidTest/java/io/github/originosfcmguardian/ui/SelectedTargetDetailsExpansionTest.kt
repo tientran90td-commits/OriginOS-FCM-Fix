@@ -55,7 +55,7 @@ class SelectedTargetDetailsExpansionTest {
 
                 )
         } }
-        compose.onNodeWithContentDescription("应用标签").performClick()
+        compose.onNodeWithContentDescription("Thẻ Ứng dụng").performClick()
         compose.onNodeWithText(countsText).assertDoesNotExist()
         compose.onAllNodesWithTag("app-details:${target.identity.packageName}:true").assertCountEquals(1)
         compose.onNodeWithTag("app-details:${target.identity.packageName}:true").performClick()
@@ -66,17 +66,17 @@ class SelectedTargetDetailsExpansionTest {
         compose.onNodeWithText("复检结果：允许后台唤醒").assertExists()
         compose.onNodeWithText("自启动权限：尚未检查").assertDoesNotExist()
         compose.onNodeWithText("Fixture protection details").assertDoesNotExist()
-        compose.onNodeWithText("复检").assertIsEnabled()
-        compose.onNodeWithText("系统设置").assertDoesNotExist()
-        compose.onNodeWithText("移除").assertDoesNotExist()
-        compose.onNodeWithText("恢复接收").assertDoesNotExist()
-        compose.onNodeWithText("详情").assertDoesNotExist()
-        compose.onNodeWithText("收起").assertDoesNotExist()
+        compose.onNodeWithText("kiểm tra lại").assertIsEnabled()
+        compose.onNodeWithText("Cài đặt hệ thống").assertDoesNotExist()
+        compose.onNodeWithText("Bỏ").assertDoesNotExist()
+        compose.onNodeWithText("Khôi phục nhận tin").assertDoesNotExist()
+        compose.onNodeWithText("Chi tiết").assertDoesNotExist()
+        compose.onNodeWithText("Thu gọn").assertDoesNotExist()
         compose.onNodeWithTag("app-details:${target.identity.packageName}:true").performClick()
         compose.onNodeWithText(countsText).assertDoesNotExist()
         compose.onNodeWithText("复检结果：允许后台唤醒").assertDoesNotExist()
         compose.onNodeWithText("Fixture protection details").assertDoesNotExist()
-        compose.onNodeWithText("复检").assertDoesNotExist()
+        compose.onNodeWithText("kiểm tra lại").assertDoesNotExist()
         compose.onAllNodesWithTag("app-details:${target.identity.packageName}:true").assertCountEquals(1)
         compose.onAllNodesWithText("Fixture").assertCountEquals(1)
     }
@@ -93,12 +93,12 @@ class SelectedTargetDetailsExpansionTest {
         compose.onNodeWithContentDescription("Fixture详情").assertDoesNotExist()
         compose.onNodeWithText("Fixture").assertDoesNotExist()
         compose.onNodeWithText(countsText).assertExists()
-        compose.onNodeWithText("允许后台唤醒").assertExists()
+        compose.onNodeWithText("Được phép chạy nền").assertExists()
         compose.onNodeWithText("Fixture automatic controls").assertExists()
-        compose.onNodeWithText("复检").assertIsNotEnabled()
-        compose.onNodeWithText("系统设置").assertIsEnabled()
-        compose.onNodeWithText("移除").assertIsEnabled()
-        compose.onNodeWithText("核对上次结果").assertIsNotEnabled()
+        compose.onNodeWithText("kiểm tra lại").assertIsNotEnabled()
+        compose.onNodeWithText("Cài đặt hệ thống").assertIsEnabled()
+        compose.onNodeWithText("Bỏ").assertIsEnabled()
+        compose.onNodeWithText("Xem kết quả lần trước").assertIsNotEnabled()
     }
 
     @Test fun standaloneDefaultRetainsItsOwnExpansionHeader() {
@@ -108,11 +108,11 @@ class SelectedTargetDetailsExpansionTest {
         } }
         compose.onAllNodesWithText("Fixture").assertCountEquals(1)
         compose.onAllNodesWithContentDescription("Fixture详情").assertCountEquals(1)
-        compose.onNodeWithText("复检").assertExists()
+        compose.onNodeWithText("kiểm tra lại").assertExists()
         compose.onNodeWithContentDescription("Fixture详情").performClick()
-        compose.onNodeWithText("复检").assertDoesNotExist()
-        compose.onNodeWithText("允许后台唤醒").assertExists()
+        compose.onNodeWithText("kiểm tra lại").assertDoesNotExist()
+        compose.onNodeWithText("Được phép chạy nền").assertExists()
         compose.onNodeWithContentDescription("Fixture详情").performClick()
-        compose.onNodeWithText("复检").assertExists()
+        compose.onNodeWithText("kiểm tra lại").assertExists()
     }
 }

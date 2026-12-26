@@ -17,7 +17,7 @@ data class GmsAutoHeartbeatUiState(
     val busy: Boolean = false,
     val active: Boolean = false,
     val paused: Boolean = false,
-    val detail: String = "低频心跳未开启",
+    val detail: String = "Chưa bật heartbeat định kỳ",
     val requiresConfirmation: Boolean = false,
     val stopPending: Boolean = false,
     val lastStatus: GmsHeartbeatStatus? = null,
@@ -193,10 +193,10 @@ internal class GmsAutoHeartbeatController(
                     consentEpoch = requireNotNull(saved.durableConsent).epoch; coldEpoch = consentEpoch
                 }
             }
-            publish(saved, if (saved == null) "低频心跳未开启" else if (saved.pause == HeartbeatPause.OFF_PENDING)
-                "旧会话停止无法确认，本版本不自动恢复" else if (synchronized(this) { coldEpoch != null })
-                "等待保护服务与 Shizuku 就绪后核验旧会话；接续后重新等待至少15分钟"
-                else "需重新确认后才可在当前保护会话运行")
+            publish(saved, if (saved == null) "Chưa bật heartbeat định kỳ" else if (saved.pause == HeartbeatPause.OFF_PENDING)
+                "Không xác nhận được phiên cũ đã dừng, phiên bản này không tự khôi phục" else if (synchronized(this) { coldEpoch != null })
+                "Chờ dịch vụ bảo vệ và Shizuku sẵn sàng để kiểm tra phiên cũ; sau khi nối lại sẽ chờ ít nhất 15 phút"
+                else "Cần xác nhận lại mới chạy được trong phiên bảo vệ hiện tại")
             synchronized(this) { host?.id }?.let(::hostEligible)
         }
         catch (_: Exception) { storageFailure() }
@@ -280,7 +280,7 @@ internal class GmsAutoHeartbeatController(
         if (synchronized(this) { migrationPrepared }) return
         synchronized(this) { disabledLocally = true; consentEpoch = null; closedEpoch = null; coldEpoch = null; closeLocal(); mutable.value = mutable.value.copy(configured = false,
             manualBlocked = true,
-            active = false, busy = true, detail = "正在关闭低频心跳；已获准请求仍可能生效") }
+            active = false, busy = true, detail = "Đang tắt heartbeat định kỳ; yêu cầu đã được duyệt có thể vẫn có hiệu lực") }
         queueStop(true, HeartbeatPause.RECONFIRM)
     }
 
@@ -317,12 +317,12 @@ internal class GmsAutoHeartbeatController(
         return io.withLock {
             val entry = synchronized(this) {
                 val failure = when {
-                    migrationPrepared -> "保护执行权正在迁移"
-                    mutable.value.busy -> "低频心跳正在处理，当前操作尚未结束"
-                    armed != null -> "低频心跳已在当前保护会话确认"
-                    retained != null -> "停止待确认：旧会话远端撤权尚未确认，未取得新的自动写权"
-                    uncertainArm -> "旧自动会话建立结果不明，停止待确认；未取得新的自动写权"
-                    host == null -> "目标保护服务会话尚未附接，未取得自动写权"
+                    migrationPrepared -> "Đang chuyển quyền thực hiện bảo vệ"
+                    mutable.value.busy -> "Heartbeat định kỳ đang xử lý, thao tác hiện tại chưa xong"
+                    armed != null -> "Heartbeat định kỳ đã được xác nhận trong phiên bảo vệ hiện tại"
+                    retained != null -> "Chờ xác nhận dừng: chưa xác nhận đã thu hồi quyền của phiên cũ, chưa có quyền tự động gửi mới"
+                    uncertainArm -> "Chưa rõ kết quả tạo phiên tự động cũ, chờ xác nhận dừng; chưa có quyền tự động gửi mới"
+                    host == null -> "Chưa nối với phiên dịch vụ bảo vệ, chưa có quyền tự động gửi"
                     else -> null
                 }
                 if (failure != null) {
@@ -339,7 +339,7 @@ internal class GmsAutoHeartbeatController(
             val owner = entry.first; val observedRevision = entry.second
             mutable.value = mutable.value.copy(busy = true,
                 manualBlocked = mutable.value.manualBlocked || durable && !automatic && owner.backend.callerQualificationRequired,
-                detail = "正在核对当前保护会话与 GMS 安装身份")
+                detail = "Đang kiểm tra phiên bảo vệ hiện tại và nhận dạng bản cài GMS")
             var prepared: HeartbeatSnapshot? = null
             var armStarted = false
             var armOperation: String? = null
@@ -347,7 +347,7 @@ internal class GmsAutoHeartbeatController(
                 val previous = store.read()
                 val childEpoch = if (automatic) previous?.durableConsent?.epoch else bundledEpoch
                 if (owner.backend.bundledEpochRequired && !owner.backend.bundleAuthorized(childEpoch)) {
-                    publish(previous, "未取得当前统一授权的维护子授权；旧分开授权不升级")
+                    publish(previous, "Chưa có quyền duy trì trong quyền chung hiện tại; quyền riêng lẻ cũ không tự nâng cấp")
                     return@withLock false
                 }
                 val cold = automatic && synchronized(this) { coldEpoch != null }
@@ -357,19 +357,19 @@ internal class GmsAutoHeartbeatController(
                     previous.pendingAttempt != null || previous.pendingArm != null || previous.currentEpochUnknown() ||
                     synchronized(this) { consentEpoch != resumeEpoch || disabledLocally || blockedLocally })) return@withLock false
                 if (previous?.pause == HeartbeatPause.OFF_PENDING) {
-                    publish(previous, "旧会话停止无法确认，本版本不自动恢复")
+                    publish(previous, "Không xác nhận được phiên cũ đã dừng, phiên bản này không tự khôi phục")
                     return@withLock false
                 }
                 if (owner.backend.callerQualificationRequired && store.unsettledOperation()) {
-                    publish(previous, "旧心跳操作尚未结算，不能重新确认或手动绕过")
+                    publish(previous, "Thao tác heartbeat cũ chưa kết thúc, không thể xác nhận lại hay bỏ qua thủ công")
                     return@withLock false
                 }
                 if (!current(owner, observedRevision)) {
-                    publish(previous, "目标保护服务会话已变化，未取得自动写权")
+                    publish(previous, "Phiên dịch vụ bảo vệ đã thay đổi, chưa có quyền tự động gửi")
                     return@withLock false
                 }
                 if (!owner.eligible()) {
-                    publish(previous, "目标保护尚未满足运行资格（实际检测或当前应用授权），未取得自动写权")
+                    publish(previous, "Chưa đủ điều kiện chạy (kiểm tra thực tế hoặc quyền ứng dụng hiện tại), chưa có quyền tự động gửi")
                     return@withLock false
                 }
                 onQualificationStarted?.invoke()
@@ -393,13 +393,13 @@ internal class GmsAutoHeartbeatController(
                 if (!cold && owner.backend.callerQualificationRequired &&
                     (qualification.reason != GmsHeartbeatCallerReason.CURRENT_ONLY || caller == null)) {
                     if (automatic && previous != null) blockResume(previous, HeartbeatResumeBlock.SECURITY_FAILURE)
-                    else publish(previous, "当前 App 实例无法安全核验，未取得自动写权")
+                    else publish(previous, "Không xác minh được phiên chạy hiện tại của ứng dụng, chưa có quyền tự động gửi")
                     return@withLock false
                 }
                 if (!current(owner, observedRevision)) return@withLock false
                 val digest = owner.backend.freshBindingDigest()
                 if (!current(owner, observedRevision)) {
-                    publish(previous, "宿主已变化，未建立新自动会话")
+                    publish(previous, "Dịch vụ bảo vệ đã thay đổi, chưa tạo phiên tự động mới")
                     return@withLock false
                 }
                 if (digest == null) {
@@ -409,8 +409,8 @@ internal class GmsAutoHeartbeatController(
                             HeartbeatResumeBlock.IDENTITY_CHANGED else HeartbeatResumeBlock.SECURITY_FAILURE)
                         return@withLock false
                     }
-                    val rejection = owner.backend.lastBindingRejection?.let { "（${it.name}）" }.orEmpty()
-                    publish(previous, "当前 GMS 连接或安装身份无法确认$rejection，尚未取得自动写权")
+                    val rejection = owner.backend.lastBindingRejection?.let { " (${it.name})" }.orEmpty()
+                    publish(previous, "Không xác nhận được kết nối GMS hoặc nhận dạng bản cài$rejection, chưa có quyền tự động gửi")
                     return@withLock false
                 }
                 if (automatic && digest != previous?.durableConsent?.bindingDigest) {
@@ -419,13 +419,13 @@ internal class GmsAutoHeartbeatController(
                 }
                 if (!owner.eligible() || !current(owner, observedRevision) ||
                     owner.backend.bundledEpochRequired && !owner.backend.bundleAuthorized(childEpoch)) {
-                    publish(previous, "核对 GMS 后目标保护会话或运行资格已变化，未取得自动写权")
+                    publish(previous, "Phiên bảo vệ hoặc điều kiện chạy đã thay đổi sau khi kiểm tra GMS, chưa có quyền tự động gửi")
                     return@withLock false
                 }
                 prepared = if (automatic) store.prepareResume(requireNotNull(previous), requireNotNull(requireNotNull(previous).durableConsent).epoch, caller)
                     else store.prepareConfirmation(previous, digest, durable, caller, bundledEpoch)
                 if (prepared == null) {
-                    publish(previous, "心跳配置代际已变化或旧停止尚未确认，未取得自动写权")
+                    publish(previous, "Cấu hình heartbeat đã thay đổi hoặc chưa xác nhận lần dừng cũ, chưa có quyền tự động gửi")
                     return@withLock false
                 }
                 synchronized(this) { if (current(owner, observedRevision)) {
@@ -436,7 +436,7 @@ internal class GmsAutoHeartbeatController(
                 if (!owner.eligible() || !current(owner, observedRevision) ||
                     owner.backend.bundledEpochRequired && !owner.backend.bundleAuthorized(prepared.durableConsent?.epoch)) {
                     if (automatic) prepared = store.abortUnarmedResume(prepared.generation) ?: prepared
-                    publish(prepared, if (automatic) "宿主尚未合格，接续延后至少15分钟；未建立新会话" else "宿主已变化，需重新确认")
+                    publish(prepared, if (automatic) "Dịch vụ bảo vệ chưa đủ điều kiện, hoãn nối lại ít nhất 15 phút; chưa tạo phiên mới" else "Dịch vụ bảo vệ đã thay đổi, cần xác nhận lại")
                     return@withLock false
                 }
                 armOperation = UUID.randomUUID().toString()
@@ -471,15 +471,15 @@ internal class GmsAutoHeartbeatController(
                     if (!uncertain && paused != null) {
                         store.settleArm(paused, requireNotNull(armOperation))
                     }
-                    publish(paused, if (uncertain) "停止待确认：自动会话建立结果不明，不能重新绑定绕过"
-                        else "未取得自动写权：${result.reason}，需重新确认")
+                    publish(paused, if (uncertain) "Chờ xác nhận dừng: chưa rõ kết quả tạo phiên tự động, không thể nối lại để bỏ qua"
+                        else "Chưa có quyền tự động gửi: ${result.reason}, cần xác nhận lại")
                     return@withLock false
                 }
                 val acquired = Armed(owner, session, observedRevision)
                 synchronized(this) { retained = acquired }
                 require(session.generation == prepared.generation && session.bindingDigest == digest && result.reason == GmsAutoArmReason.ARMED)
                 if (!owner.eligible() || !current(owner, observedRevision)) {
-                    publish(store.pause(prepared.generation, HeartbeatPause.OFF_PENDING), "停止待确认：宿主已变化")
+                    publish(store.pause(prepared.generation, HeartbeatPause.OFF_PENDING), "Chờ xác nhận dừng: dịch vụ bảo vệ đã thay đổi")
                     queueStop(false, HeartbeatPause.HOST_LOST)
                     return@withLock false
                 }
@@ -501,7 +501,7 @@ internal class GmsAutoHeartbeatController(
                         return@withLock false
                     }
                     armed = acquired
-                    publish(saved, "当前会话已确认；首次请求将在至少15分钟后，休眠可能延后")
+                    publish(saved, "Đã xác nhận phiên hiện tại; yêu cầu đầu tiên sau ít nhất 15 phút, có thể trễ hơn khi máy ngủ")
                     launchSchedule(acquired)
                 }
                 true
@@ -532,7 +532,7 @@ internal class GmsAutoHeartbeatController(
         synchronized(this) {
             closeLocal()
             mutable.value = mutable.value.copy(lastStatus = GmsHeartbeatStatus.UNKNOWN, lastReason = null, paused = true,
-                requiresConfirmation = true, detail = "手动心跳结果不明，自动心跳已暂停；旧请求不重发")
+                requiresConfirmation = true, detail = "Chưa rõ kết quả heartbeat thủ công, đã tạm dừng heartbeat tự động; không gửi lại yêu cầu cũ")
         }
         queueStop(false, HeartbeatPause.UNKNOWN_RESULT, manualUnknown = true, block = HeartbeatResumeBlock.UNKNOWN_RESULT)
     }
@@ -566,7 +566,7 @@ internal class GmsAutoHeartbeatController(
                     if (deadline.remaining(clock()) > 0) continue
                     if (!value.host.eligible() || value.host.backend.bundledEpochRequired &&
                         !value.host.backend.bundleAuthorized(io.withLock { store.read()?.durableConsent?.epoch })) {
-                        mutable.value = mutable.value.copy(detail = "宿主暂未满足运行条件，至少15分钟后再核对；未发送")
+                        mutable.value = mutable.value.copy(detail = "Dịch vụ bảo vệ chưa đủ điều kiện chạy, kiểm tra lại sau ít nhất 15 phút; chưa gửi")
                         deadline.reset(clock())
                         continue
                     }
@@ -595,12 +595,12 @@ internal class GmsAutoHeartbeatController(
                             if (live(value)) error("Unsent heartbeat no longer matches pending storage")
                             break
                         }
-                        publish(settled, "宿主条件已变化，本次未发送；至少15分钟后再核对")
+                        publish(settled, "Điều kiện của dịch vụ bảo vệ đã thay đổi, lần này chưa gửi; kiểm tra lại sau ít nhất 15 phút")
                         synchronized(this@GmsAutoHeartbeatController) { attemptPending = false }
                         deadline.reset(clock())
                         continue
                     }
-                    mutable.value = mutable.value.copy(busy = true, detail = "请求处理中；不表示服务器应答或消息收益")
+                    mutable.value = mutable.value.copy(busy = true, detail = "Đang xử lý yêu cầu; không có nghĩa là máy chủ đã trả lời hay tin nhắn sẽ về")
                     dispatched = true
                     val result = value.host.backend.request(value.session, requireNotNull(pending.pendingAttempt))
                     val saved = io.withLock {
@@ -616,9 +616,9 @@ internal class GmsAutoHeartbeatController(
                     synchronized(this@GmsAutoHeartbeatController) { attemptPending = false }
                     publish(saved, when (result.status) {
                         GmsHeartbeatStatus.NOT_SENT -> if (result.canRecheckBeforeDispatch())
-                            "上次未发送，稍后自动复查" else "上次未发送（${result.reason}）"
-                        GmsHeartbeatStatus.REQUESTED -> "上次请求已提交；未验证 ACK、修复或通知收益"
-                        GmsHeartbeatStatus.UNKNOWN -> "上次结果不明，已暂停；不自动重试，需重新确认"
+                            "Lần trước chưa gửi, lát nữa sẽ tự xem lại" else "Lần trước chưa gửi (${result.reason})"
+                        GmsHeartbeatStatus.REQUESTED -> "Đã gửi yêu cầu lần trước; chưa kiểm chứng phản hồi ACK hay hiệu quả với thông báo"
+                        GmsHeartbeatStatus.UNKNOWN -> "Chưa rõ kết quả lần trước, đã tạm dừng; không tự thử lại, cần xác nhận lại"
                     })
                     if (heartbeatResultNeedsConfirmation(result)) {
                         synchronized(this@GmsAutoHeartbeatController) { if (live(value)) closeLocal() }
@@ -634,7 +634,7 @@ internal class GmsAutoHeartbeatController(
                 synchronized(this@GmsAutoHeartbeatController) { closeLocal() }
                 storageFailure()
                 if (dispatched) mutable.value = mutable.value.copy(lastStatus = GmsHeartbeatStatus.UNKNOWN, lastReason = null,
-                    detail = "心跳结果无法保存，已暂停；不重发旧请求，需重新确认")
+                    detail = "Không lưu được kết quả heartbeat, đã tạm dừng; không gửi lại yêu cầu cũ, cần xác nhận lại")
                 queueStop(false, HeartbeatPause.STORAGE_FAILURE, block = HeartbeatResumeBlock.STORAGE_FAILURE)
             } finally {
                 synchronized(this@GmsAutoHeartbeatController) { if (armed === value || retained === value) attemptPending = false }
@@ -646,7 +646,7 @@ internal class GmsAutoHeartbeatController(
     private fun blockResume(value: HeartbeatSnapshot, reason: HeartbeatResumeBlock) {
         synchronized(this) { blockedLocally = true; localBlock = localBlock ?: reason; closedEpoch = null; coldEpoch = null }
         val saved = store.block(value.generation, reason) ?: value
-        publish(saved, "接续已阻断（${reason.name}），需明确重新确认；旧请求不重发")
+        publish(saved, "Đã chặn nối lại (${reason.name}), cần bạn xác nhận lại; không gửi lại yêu cầu cũ")
     }
 
     private fun queueStop(disablePreference: Boolean, reason: HeartbeatPause, manualUnknown: Boolean = false,
@@ -678,11 +678,11 @@ internal class GmsAutoHeartbeatController(
                     old?.durableConsent?.epoch == synchronized(this) { coldEpoch ?: closedEpoch } && effectiveBlock == null
                 saved = if (effectiveDisable) store.off(pending)
                 else old?.let { store.pause(it.generation, if (pending) HeartbeatPause.OFF_PENDING else if (alreadyWaiting) HeartbeatPause.WAITING_HOST else reason) }
-                publish(saved, if (saved == null) mutable.value.detail else if (pending && remote == null) "旧会话停止无法确认，本版本不自动恢复；已获准请求仍可能生效"
-                    else if (pending) "停止待确认；已获准请求仍可能生效"
-                    else if (effectiveDisable) "低频心跳已关闭；已提交请求不能撤回"
-                    else if (alreadyWaiting) "等待保护服务恢复；合格后重新等待至少15分钟"
-                    else "低频心跳已暂停，需重新确认")
+                publish(saved, if (saved == null) mutable.value.detail else if (pending && remote == null) "Không xác nhận được phiên cũ đã dừng, phiên bản này không tự khôi phục; yêu cầu đã được duyệt có thể vẫn có hiệu lực"
+                    else if (pending) "Chờ xác nhận dừng; yêu cầu đã được duyệt có thể vẫn có hiệu lực"
+                    else if (effectiveDisable) "Đã tắt heartbeat định kỳ; không thể rút lại yêu cầu đã gửi"
+                    else if (alreadyWaiting) "Chờ dịch vụ bảo vệ chạy lại; đủ điều kiện rồi sẽ chờ lại ít nhất 15 phút"
+                    else "Đã tạm dừng heartbeat định kỳ, cần xác nhận lại")
             } catch (_: Exception) { storageFailure() }
             val confirmed = remote != null && runCatching { remote.host.backend.revoke(remote.session) }.getOrDefault(false)
             if (synchronized(this) { revision != stopRevision }) return@withLock
@@ -696,15 +696,15 @@ internal class GmsAutoHeartbeatController(
                         if (saved?.pause == HeartbeatPause.WAITING_HOST && !disabledLocally && !blockedLocally &&
                             consent != null && consent.epoch == consentEpoch) closedEpoch = consent.epoch
                     }
-                    if (saved != null) publish(saved, if (effectiveDisable) "低频心跳已关闭；已提交请求不能撤回"
-                        else if (saved?.pause == HeartbeatPause.WAITING_HOST) "旧会话已确认停止，等待合格宿主干净接续；接续后重新等待至少15分钟"
-                        else "低频心跳已暂停，需重新确认；已提交请求不能撤回")
+                    if (saved != null) publish(saved, if (effectiveDisable) "Đã tắt heartbeat định kỳ; không thể rút lại yêu cầu đã gửi"
+                        else if (saved?.pause == HeartbeatPause.WAITING_HOST) "Đã xác nhận phiên cũ dừng, chờ dịch vụ bảo vệ đủ điều kiện để nối lại; sau đó chờ lại ít nhất 15 phút"
+                        else "Đã tạm dừng heartbeat định kỳ, cần xác nhận lại; không thể rút lại yêu cầu đã gửi")
                     synchronized(this) { host?.id }?.let(::hostEligible)
                 } catch (_: Exception) { storageFailure() }
             } else if (remote != null || unknown) {
                 mutable.value = mutable.value.copy(active = false, paused = true, stopPending = true,
-                    requiresConfirmation = true, detail = if (remote == null) "旧会话停止无法确认，本版本不自动恢复"
-                        else "停止待确认：远端撤权未确认，不能重新绑定绕过")
+                    requiresConfirmation = true, detail = if (remote == null) "Không xác nhận được phiên cũ đã dừng, phiên bản này không tự khôi phục"
+                        else "Chờ xác nhận dừng: chưa xác nhận đã thu hồi quyền, không thể nối lại để bỏ qua")
             }
         }
     }
@@ -733,6 +733,6 @@ internal class GmsAutoHeartbeatController(
         runCatching { store.persistHalt() }
         mutable.value = mutable.value.copy(active = false, busy = false, paused = true,
             requiresConfirmation = true, resumeAuthorized = false, resumeBlocked = true, waitingForHost = false, manualBlocked = true,
-            detail = "心跳记录无法确认或保存，已暂停；应用选择保持不变")
+            detail = "Không xác nhận hoặc lưu được bản ghi heartbeat, đã tạm dừng; ứng dụng đã chọn không đổi")
     }
 }

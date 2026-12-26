@@ -79,10 +79,10 @@ class AutomaticProtectionUptimeTest {
     }
 
     @Test fun updatesNeverMintAnOriginAndNormalDetectionRecoveryPollingPreserveIt() {
-        val unstarted = updateAutomaticProtectionState(state(), "检测中")
+        val unstarted = updateAutomaticProtectionState(state(), "Đang kiểm tra")
         assertNull(unstarted.coreSessionStartedAtElapsedMillis)
         var running = state(2_000)
-        for ((index, detail) in listOf("检测中", "正在恢复标准停止标记", "等待下次检测；检测可能受休眠影响").withIndex()) {
+        for ((index, detail) in listOf("Đang kiểm tra", "Đang gỡ trạng thái buộc dừng để khôi phục", "Chờ lần kiểm tra sau; có thể bị chậm khi máy ngủ").withIndex()) {
             running = updateAutomaticProtectionState(running, detail, busy = index == 1,
                 checkedAtMillis = 3_000L + index, outcome = if (index == 2) "FLAG_CLEARED" else null, identity = identity)
             assertEquals(2_000L, running.coreSessionStartedAtElapsedMillis)
@@ -113,7 +113,7 @@ class AutomaticProtectionUptimeTest {
         try {
             assertNull(runtime.state.value.coreSessionStartedAtElapsedMillis)
             runtime.allowWrites(current)
-            runtime.update(current.id, "检测中")
+            runtime.update(current.id, "Đang kiểm tra")
             assertNull(runtime.state.value.coreSessionStartedAtElapsedMillis)
             runtime.started(current, 5_000)
             assertEquals(5_000L, runtime.state.value.coreSessionStartedAtElapsedMillis)
@@ -128,7 +128,7 @@ class AutomaticProtectionUptimeTest {
         try {
             runtime.started(current, 5_000)
             runtime.allowWrites(current)
-            runtime.update(current.id, "检测中")
+            runtime.update(current.id, "Đang kiểm tra")
             val ticket = current.writes.ticket()
             runtime.waiting(current)
             assertFalse(current.writes.permits(ticket))
@@ -154,7 +154,7 @@ class AutomaticProtectionUptimeTest {
         try {
             runtime.started(current, 5_000)
             runtime.allowWrites(current)
-            runtime.update(current.id, "检测中")
+            runtime.update(current.id, "Đang kiểm tra")
             val before = runtime.state.value
             val ticket = current.writes.ticket()
             val old = grant("old-session").also { it.cancel = {} }

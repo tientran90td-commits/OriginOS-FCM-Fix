@@ -24,7 +24,7 @@ internal class AutomaticAttemptBudget {
     @Synchronized
     fun take(nowElapsedMillis: Long): AutomaticCheckDecision {
         if (nowElapsedMillis < 0 || lastClock?.let { nowElapsedMillis < it } == true) {
-            return AutomaticCheckDecision.Pause("保护不可用：计时状态异常，请重新确认")
+            return AutomaticCheckDecision.Pause("Không thể bảo vệ: bộ đếm giờ bất thường, hãy xác nhận lại")
         }
         lastClock = nowElapsedMillis
         while (attempts.firstOrNull()?.let { nowElapsedMillis - it >= HOUR_MILLIS } == true) attempts.removeFirst()
@@ -93,14 +93,14 @@ internal fun automaticCheckDecision(
     recoveryBusy: Boolean,
     stoppedStatus: TargetStoppedStatus,
 ): AutomaticCheckDecision = when {
-    !authorized -> AutomaticCheckDecision.Pause("自动保护已停止")
-    !prerequisitesAvailable -> AutomaticCheckDecision.Pause("保护不可用：安装身份或 Shizuku 不可用，请重新确认")
+    !authorized -> AutomaticCheckDecision.Pause("Đã dừng tự động bảo vệ")
+    !prerequisitesAvailable -> AutomaticCheckDecision.Pause("Không thể bảo vệ: chưa nhận dạng được bản cài hoặc Shizuku không hoạt động, hãy xác nhận lại")
     pendingReceipt -> AutomaticCheckDecision.Reconcile
     recoveryBusy -> AutomaticCheckDecision.Wait
     stoppedStatus == TargetStoppedStatus.NOT_STOPPED -> AutomaticCheckDecision.Wait
     stoppedStatus == TargetStoppedStatus.STOPPED -> AutomaticCheckDecision.Recover
-    stoppedStatus == TargetStoppedStatus.UNKNOWN -> AutomaticCheckDecision.Recheck("停止标记暂时无法读取，等待下次完整检测；授权已保留，当前未执行保护")
-    else -> AutomaticCheckDecision.Pause("保护不可用：停止标记或安装身份无法确认，请重新选择并确认")
+    stoppedStatus == TargetStoppedStatus.UNKNOWN -> AutomaticCheckDecision.Recheck("Tạm thời chưa đọc được trạng thái buộc dừng, chờ lần kiểm tra đầy đủ tiếp theo; quyền đã cấp vẫn được giữ, hiện chưa bảo vệ")
+    else -> AutomaticCheckDecision.Pause("Không thể bảo vệ: chưa xác định được trạng thái buộc dừng hoặc nhận dạng bản cài, hãy chọn lại và xác nhận")
 }
 
 /** Retire the foreground lifetime immediately; a cancelled IO job may not finish promptly. */

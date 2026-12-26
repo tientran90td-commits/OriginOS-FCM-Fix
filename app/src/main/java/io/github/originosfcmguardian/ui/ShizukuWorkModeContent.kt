@@ -28,15 +28,15 @@ internal fun ShizukuWorkModeContent(snapshot: ShizukuStatusSnapshot, onAction: (
         }
         if (presentation.showOpenManager) {
             OutlinedButton(onClick = onOpenManager, shape = MaterialTheme.shapes.small) {
-                Text("打开 Shizuku", textAlign = TextAlign.Center)
+                Text("Mở Shizuku", textAlign = TextAlign.Center)
             }
         }
         OutlinedButton(onClick = onRefresh, shape = MaterialTheme.shapes.small) {
-            Text("刷新状态", textAlign = TextAlign.Center)
+            Text("Làm mới trạng thái", textAlign = TextAlign.Center)
         }
     }
     Text(SHIZUKU_REBOOT_NOTICE, style = MaterialTheme.typography.bodySmall)
     OutlinedButton(onClick = onNoTouch, shape = MaterialTheme.shapes.small) {
-        Text("无感保活", textAlign = TextAlign.Center)
+        Text("Tự giữ bảo vệ", textAlign = TextAlign.Center)
     }
 }

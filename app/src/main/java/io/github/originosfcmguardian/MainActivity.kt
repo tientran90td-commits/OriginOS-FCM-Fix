@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestAddGuardianTile(result: (String) -> Unit) {
-        val manual = "下拉控制中心，进入编辑，将“推送保护”拖到常用区域。"
+        val manual = "Kéo Trung tâm điều khiển xuống, vào chỉnh sửa, rồi kéo ô “Bảo vệ thông báo” vào khu vực hay dùng."
         if (Build.VERSION.SDK_INT < 33) { result(manual); return }
         runCatching {
             getSystemService(StatusBarManager::class.java).requestAddTileService(
@@ -126,11 +126,11 @@ class MainActivity : ComponentActivity() {
                 Icon.createWithResource(this, R.drawable.ic_guardian_tile), mainExecutor,
             ) { response ->
                 result(when (response) {
-                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "已添加“推送保护”，可在控制中心调整位置。"
-                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "“推送保护”已在控制中心，可进入编辑调整位置。"
-                    else -> "未添加。$manual"
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "Đã thêm ô “Bảo vệ thông báo”, có thể đổi vị trí trong Trung tâm điều khiển."
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "Ô “Bảo vệ thông báo” đã có trong Trung tâm điều khiển, vào chỉnh sửa để đổi vị trí."
+                    else -> "Chưa thêm. $manual"
                 })
             }
-        }.onFailure { result("系统添加入口暂不可用。$manual") }
+        }.onFailure { result("Chưa mở được màn hình thêm của hệ thống. $manual") }
     }
 }

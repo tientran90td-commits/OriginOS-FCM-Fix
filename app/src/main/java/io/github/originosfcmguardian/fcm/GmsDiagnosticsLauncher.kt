@@ -6,7 +6,7 @@ import android.content.Intent
 
 internal const val GMS_DIAGNOSTICS_PACKAGE = "com.google.android.gms"
 internal const val GMS_DIAGNOSTICS_ACTIVITY = "com.google.android.gms.gcm.GcmDiagnostics"
-internal const val GMS_DIAGNOSTICS_UNAVAILABLE = "无法打开 FCM Diagnostics：Google Play 服务未提供此页面或不允许访问。"
+internal const val GMS_DIAGNOSTICS_UNAVAILABLE = "Không mở được FCM Diagnostics: Dịch vụ Google Play không có trang này hoặc không cho truy cập."
 
 /** One explicit Activity attempt only: no shell fallback, broadcast or reconnection. */
 internal fun attemptGmsDiagnostics(start: (String, String) -> Unit): Boolean = try {
